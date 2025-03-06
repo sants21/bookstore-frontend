@@ -1,5 +1,7 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 import Home from "../views/Home.vue";
+// import store from "@/store";
+import axios from "axios";
 
 const routes = [
   {
@@ -30,6 +32,18 @@ const routes = [
 const router = createRouter({
   history: createWebHashHistory(),
   routes,
+});
+
+// Setup beforeEach hoook
+router.beforeEach(async (to, from, next) => {
+  // get login state using whomai and axios
+  let response = await axios.get("/api/whoami");
+  console.log(response);
+  if (to.name !== "Login") {
+    next({ name: "Login" });
+  } else {
+    next();
+  }
 });
 
 export default router;
