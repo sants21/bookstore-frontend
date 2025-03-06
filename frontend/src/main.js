@@ -4,8 +4,18 @@ import router from "./router";
 import store from "./store";
 import vuetify from "./plugins/vuetify";
 import { loadFonts } from "./plugins/webfontloader";
-import "./plugins/vue-axios";
+import axios from "axios";
+import VueAxios from "vue-axios";
 
 loadFonts();
 
-createApp(App).use(router).use(store).use(vuetify).mount("#app");
+// Create the app instance
+const app = createApp(App);
+
+// Use plugins with the app instance
+app
+  .use(router)
+  .use(store)
+  .use(vuetify)
+  .use(VueAxios, axios) // Use axios with VueAxios plugin
+  .mount("#app");

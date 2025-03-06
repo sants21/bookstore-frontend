@@ -1,7 +1,12 @@
-import Vue from "vue";
+import { createApp } from "vue"; // Import createApp from Vue
 import axios from "axios";
 import VueAxios from "vue-axios";
-import App from "@/App.vue";
 
-const app = Vue.createApp(App);
+// Create a new Vue application instance
+const app = createApp({});
+
+// Use axios with the Vue app instance
 app.use(VueAxios, axios);
+
+// Mount the app (usually in your main.js)
+app.mount("#app");
