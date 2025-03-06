@@ -1,9 +1,63 @@
 <template>
   <v-container>
-    <div>
-      <h1>This is for login page</h1>
-    </div>
+    <v-sheet class="mx-auto" width="300">
+      <v-form ref="form">
+        <v-text-field
+          v-model="username"
+          :rules="usernameRules"
+          label="Username"
+          required
+        ></v-text-field>
+
+        <v-text-field
+          type="password"
+          v-model="password"
+          :rules="passwordRules"
+          label="Password"
+          required
+        ></v-text-field>
+
+        <div class="d-flex flex-column">
+          <v-btn class="mt-4" color="success" block @click="submit">
+            Submit
+          </v-btn>
+
+          <v-btn class="mt-4" color="error" block @click="reset"> Reset </v-btn>
+        </div>
+      </v-form>
+    </v-sheet>
   </v-container>
 </template>
 
-<script setup lang="ts"></script>
+<script setup>
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import axios from "axios";
+
+const form = ref();
+const username = ref("");
+const password = ref("");
+const usernameRules = ref([(v) => !!v || "Username is required"]);
+const passwordRules = ref([(v) => !!v || "Password is required"]);
+
+const router = useRouter();
+
+async function submit() {
+  const { valid } = await form.value.validate();
+  if (valid) {
+    alert("Form is valid");
+    const formData = new FormData();
+    formData.append("username", username.value); // appending value of username
+    formData.append("password", password.value);
+    let response = await axios.post("/api/login", formData);
+    if (response.data.success) {
+      router.push({ name: "home" });
+    }
+  } else {
+    alert("Form is invalid");
+  }
+}
+function reset() {
+  form.value.reset();
+}
+</script>
