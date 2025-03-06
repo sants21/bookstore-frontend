@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <div class="about">
-      <h1>This is the About Page</h1>
+      <h1>This is the about Page</h1>
     </div>
   </v-container>
 </template>
