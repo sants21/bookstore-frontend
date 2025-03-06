@@ -7,9 +7,10 @@ export default createStore({
     name: null,
     role: "",
   },
-  mutations: {
+  mutations: {},
+  actions: {
     setLoggedInUser(state, payload) {
-      state.isLoggedIn = true;
+      state.isLoggedIn = payload.loggedIn;
       state.username = payload.username;
       state.name = payload.name;
       state.role = payload.role;
@@ -21,6 +22,5 @@ export default createStore({
       state.role = "";
     },
   },
-  actions: {},
   modules: {},
 });
