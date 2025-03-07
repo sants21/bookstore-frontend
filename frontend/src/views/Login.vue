@@ -19,7 +19,7 @@
 
         <div class="d-flex flex-column">
           <v-btn class="mt-4" color="success" block @click="submit">
-            Submit
+            login
           </v-btn>
 
           <v-btn class="mt-4" color="error" block @click="reset"> Reset </v-btn>

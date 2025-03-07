@@ -41,7 +41,7 @@ router.beforeEach(async (to, from, next) => {
   // response.data is our payload
   // vuex store dispatch is asynchronous so we need to await it
   await store.dispatch("setLoggedInUser", response.data);
-  let isLoggedIn = response.data.loggedIn;
+  let isLoggedIn = store.state.isLoggedIn;
   // make sure if user is logged, user will not be able to see login page
   if (to.name === "Login" && isLoggedIn) {
     next({ name: "Home" });
