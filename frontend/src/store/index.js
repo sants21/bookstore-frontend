@@ -24,7 +24,7 @@ export default createStore({
 
   actions: {
     setLoggedInUser({ commit }, payload) {
-      commit("setIsLoggedIn", payload.isLoggedIn); // might be loggedin if this breaks
+      commit("setIsLoggedIn", payload.loggedIn);
       commit("setUsername", payload.username);
       commit("setName", payload.name);
       commit("setRole", payload.role);
