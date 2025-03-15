@@ -24,6 +24,16 @@
 
           <v-btn class="mt-4" color="error" block @click="reset"> Reset </v-btn>
         </div>
+        <div class="d-flex flex-column">
+          <v-btn
+            class="mt-4"
+            color="primary"
+            block
+            @click="() => router.push({ name: 'Signup' })"
+          >
+            Register
+          </v-btn>
+        </div>
       </v-form>
     </v-sheet>
   </v-container>
