@@ -12,14 +12,37 @@
         <router-link to="/login">Go to Login</router-link>
       </li>
     </ul>
+
+    <!-- Logout Button (Only shown when logged in) -->
+    <v-btn v-if="isLoggedIn" color="red" @click="logout">Logout</v-btn>
   </v-container>
 </template>
 
 <script>
+import axios from "axios";
+import { mapState, mapActions } from "vuex";
+
 export default {
   // eslint-disable-next-line vue/multi-word-component-names
   name: "Home",
 
   components: {},
+  computed: {
+    ...mapState(["isLoggedIn"]),
+  },
+
+  methods: {
+    ...mapActions(["clearUser"]),
+
+    async logout() {
+      try {
+        await axios.get("/api/logout");
+        this.clearUser();
+        this.$router.push("/login");
+      } catch (error) {
+        console.error("Logout failed:", error);
+      }
+    },
+  },
 };
 </script>
