@@ -27,6 +27,12 @@ const routes = [
     component: () =>
       import(/* webpackChunkName: "about" */ "../views/Login.vue"),
   },
+  {
+    path: "/signup",
+    name: "Signup",
+    component: () =>
+      import(/* webpackChunkName: "about" */ "../views/Signup.vue"),
+  },
 ];
 
 const router = createRouter({
@@ -46,12 +52,9 @@ router.beforeEach(async (to, from, next) => {
   if (to.name === "Login" && isLoggedIn) {
     next({ name: "Home" });
   }
-  // if the name of the router is not login, it needs authorization to access the page
-  if (to.name !== "Login" && !isLoggedIn) {
-    // redirect to login page
+  if (to.name !== "Login" && to.name !== "Signup" && !isLoggedIn) {
     next({ name: "Login" });
   } else {
-    // otherwise, let go
     next();
   }
 });
