@@ -61,12 +61,13 @@ async function submit() {
     formData.append("password", password.value);
     let response = await axios.post("/api/login", formData);
     if (response.data.success) {
-      router.push({ name: "home" });
+      router.push({ name: "Home" });
     }
   } else {
     alert("Form is invalid");
   }
 }
+
 function reset() {
   form.value.reset();
 }

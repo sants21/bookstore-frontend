@@ -6,7 +6,7 @@ import axios from "axios";
 const routes = [
   {
     path: "/",
-    name: "home",
+    name: "Home",
     component: Home,
   },
   {
