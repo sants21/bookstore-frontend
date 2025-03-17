@@ -8,6 +8,10 @@
       <li>
         <router-link to="/about">Go to About</router-link>
       </li>
+      <!-- Only show the admin dashboard link if the user is an admin -->
+      <li v-if="isAdmin">
+        <router-link to="/admin">Go to Admin Dashboard</router-link>
+      </li>
       <li>
         <router-link to="/login">Go to Login</router-link>
       </li>
@@ -28,7 +32,10 @@ export default {
 
   components: {},
   computed: {
-    ...mapState(["isLoggedIn"]),
+    ...mapState(["isLoggedIn", "role"]),
+    isAdmin() {
+      return this.role === "admin"; // Check if the logged-in user is an admin
+    },
   },
 
   methods: {

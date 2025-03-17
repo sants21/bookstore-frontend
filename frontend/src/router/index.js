@@ -33,6 +33,15 @@ const routes = [
     component: () =>
       import(/* webpackChunkName: "about" */ "../views/Signup.vue"),
   },
+  {
+    path: "/admin",
+    name: "AdminDashboard",
+    component: () =>
+      import(
+        /* webpackChunkName: "adminDashboard" */ "../views/AdminDashboard.vue"
+      ),
+    meta: { requiresAdmin: true },
+  },
 ];
 
 const router = createRouter({
@@ -48,9 +57,20 @@ router.beforeEach(async (to, from, next) => {
   // vuex store dispatch is asynchronous so we need to await it
   await store.dispatch("setLoggedInUser", response.data);
   let isLoggedIn = store.state.isLoggedIn;
+  let isAdmin = store.state.isAdmin;
+
   // make sure if user is logged, user will not be able to see login page
   if (to.name === "Login" && isLoggedIn) {
-    next({ name: "Home" });
+    if (isAdmin) {
+      next({ name: "AdminDashboard" }); // Redirect admin to dashboard
+    } else {
+      next({ name: "Home" }); // Redirect regular user to home
+    }
+    return;
+  }
+  if (to.meta.requiresAdmin && !isAdmin) {
+    next({ name: "Login" }); // Admin only route, so regular users are redirected to login
+    return;
   }
   if (to.name !== "Login" && to.name !== "Signup" && !isLoggedIn) {
     next({ name: "Login" });

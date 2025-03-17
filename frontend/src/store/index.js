@@ -3,6 +3,7 @@ import { createStore } from "vuex";
 export default createStore({
   state: {
     isLoggedIn: false,
+    isAdmin: false,
     username: null,
     name: null,
     role: "",
@@ -19,6 +20,7 @@ export default createStore({
     },
     setRole(state, role) {
       state.role = role;
+      state.isAdmin = role === "admin";
     },
   },
 

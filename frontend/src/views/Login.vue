@@ -19,7 +19,7 @@
 
         <div class="d-flex flex-column">
           <v-btn class="mt-4" color="success" block @click="submit">
-            login
+            Login
           </v-btn>
 
           <v-btn class="mt-4" color="error" block @click="reset"> Reset </v-btn>
@@ -43,6 +43,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import axios from "axios";
+import { useStore } from "vuex";
 
 const form = ref();
 const username = ref("");
@@ -51,17 +52,34 @@ const usernameRules = ref([(v) => !!v || "Username is required"]);
 const passwordRules = ref([(v) => !!v || "Password is required"]);
 
 const router = useRouter();
+const store = useStore();
 
 async function submit() {
   const { valid } = await form.value.validate();
   if (valid) {
-    alert("Form is valid");
-    const formData = new FormData();
-    formData.append("username", username.value); // appending value of username
-    formData.append("password", password.value);
-    let response = await axios.post("/api/login", formData);
-    if (response.data.success) {
-      router.push({ name: "Home" });
+    try {
+      const formData = new FormData();
+      formData.append("username", username.value);
+      formData.append("password", password.value);
+
+      let response = await axios.post("/api/login", formData);
+
+      if (response.data.success) {
+        // Store user data in Vuex after successful login
+        store.dispatch("setLoggedInUser", response.data);
+
+        // Check the user's role and redirect accordingly
+        if (response.data.role === "admin") {
+          router.push({ name: "AdminDashboard" }); // Redirect to admin dashboard
+        } else {
+          router.push({ name: "Home" }); // Redirect to home
+        }
+      } else {
+        alert("Login failed: Invalid credentials");
+      }
+    } catch (error) {
+      console.error("Login failed:", error);
+      alert("Login failed: An error occurred");
     }
   } else {
     alert("Form is invalid");
