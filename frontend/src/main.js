@@ -6,6 +6,8 @@ import vuetify from "./plugins/vuetify";
 import { loadFonts } from "./plugins/webfontloader";
 import axios from "axios";
 import VueAxios from "vue-axios";
+import "vuetify/styles";
+import "@mdi/font/css/materialdesignicons.css";
 
 loadFonts();
 
