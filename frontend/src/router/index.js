@@ -34,7 +34,7 @@ const routes = [
       import(/* webpackChunkName: "about" */ "../views/Signup.vue"),
   },
   {
-    path: "/admin",
+    path: "/admin/dashboard",
     name: "AdminDashboard",
     component: () =>
       import(
