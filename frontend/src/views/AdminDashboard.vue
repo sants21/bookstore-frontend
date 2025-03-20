@@ -42,6 +42,20 @@
           outlined
           dense
         />
+        <v-text-field
+          v-model="newBook.genre"
+          label="Genre"
+          required
+          outlined
+          dense
+        />
+        <v-textarea
+          v-model="newBook.description"
+          label="Description"
+          required
+          outlined
+          dense
+        />
         <v-btn type="submit" color="primary" class="add-btn">Add Book</v-btn>
       </v-form>
 
@@ -51,9 +65,15 @@
           <v-list-item v-for="book in books" :key="book.id" class="book-item">
             <v-list-item-content>
               <v-list-item-title>{{ book.title }}</v-list-item-title>
-              <v-list-item-subtitle
-                >{{ book.author }} - ${{ book.price }}</v-list-item-subtitle
-              >
+              <v-list-item-subtitle>
+                {{ book.author }} - ${{ book.price }}
+              </v-list-item-subtitle>
+              <v-list-item-subtitle>
+                Genre: {{ book.genre }}
+              </v-list-item-subtitle>
+              <v-list-item-subtitle>
+                Description: {{ book.description }}
+              </v-list-item-subtitle>
             </v-list-item-content>
             <v-btn @click="deleteBook(book.id)" color="red" class="delete-btn"
               >Delete</v-btn
@@ -94,6 +114,8 @@ export default {
         title: "",
         author: "",
         price: "",
+        genre: "",
+        description: "",
       },
       searchQuery: "",
       message: "",
@@ -150,7 +172,13 @@ export default {
         const response = await axios.post("/api/admin/add", this.newBook);
         if (response.data === "Book added successfully") {
           this.books.push({ ...this.newBook });
-          this.newBook = { title: "", author: "", price: "" }; // reset form
+          this.newBook = {
+            title: "",
+            author: "",
+            price: "",
+            genre: "",
+            description: "",
+          }; // reset form
           this.message = "Book added successfully"; // Set success message
           this.messageType = "success"; // Set message type to success
         }
