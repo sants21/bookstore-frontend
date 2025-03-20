@@ -63,8 +63,19 @@
         <v-alert v-else>No books found</v-alert>
       </v-list>
 
-      <!-- Logout Button -->
-      <v-btn @click="logout" color="secondary" class="logout-btn">Logout</v-btn>
+      <!-- Back & Logout Buttons -->
+      <v-row class="button-row">
+        <v-col cols="6">
+          <v-btn @click="goBack" color="grey" class="back-btn" block
+            >Back to Home</v-btn
+          >
+        </v-col>
+        <v-col cols="6">
+          <v-btn @click="logout" color="red" class="logout-btn" block
+            >Logout</v-btn
+          >
+        </v-col>
+      </v-row>
     </div>
   </v-container>
 </template>
@@ -94,12 +105,20 @@ export default {
     const router = useRouter();
 
     const logout = async () => {
-      await axios.get("/api/logout");
-      await store.dispatch("setLoggedInUser", { loggedIn: false });
-      router.push("/admin/login");
+      try {
+        await axios.get("/api/logout");
+        await store.dispatch("setLoggedInUser", { loggedIn: false });
+        router.push("/login");
+      } catch (error) {
+        console.error("Logout failed:", error);
+      }
     };
 
-    return { logout };
+    const goBack = () => {
+      router.push("/"); // Redirect to the home page
+    };
+
+    return { logout, goBack };
   },
   methods: {
     async fetchBooks() {
@@ -211,9 +230,12 @@ h1.title {
   margin-left: 10px;
 }
 
+.button-row {
+  margin-top: 20px;
+}
+
+.back-btn,
 .logout-btn {
-  margin-top: 30px;
-  display: block;
-  width: 100%;
+  font-size: 16px;
 }
 </style>
