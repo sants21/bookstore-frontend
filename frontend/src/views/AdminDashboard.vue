@@ -27,28 +27,28 @@
       >
 
       <!-- Book List -->
-      <v-list class="book-list">
-        <v-list-item-group v-if="books.length">
-          <v-list-item v-for="book in books" :key="book.id" class="book-item">
-            <v-list-item-content>
-              <v-list-item-title>{{ book.title }}</v-list-item-title>
-              <v-list-item-subtitle>
-                {{ book.author }} - ${{ book.price }}
-              </v-list-item-subtitle>
-              <v-list-item-subtitle
-                >Genre: {{ book.genre }}</v-list-item-subtitle
+      <v-data-table
+        :headers="headers"
+        :items="books"
+        item-value="id"
+        class="book-table"
+        dense
+      >
+        <template v-slot:item="{ item }">
+          <tr>
+            <td>{{ item.title }}</td>
+            <td>{{ item.author }}</td>
+            <td>${{ item.price }}</td>
+            <td>{{ item.genre }}</td>
+            <td>{{ item.description }}</td>
+            <td>
+              <v-btn @click="deleteBook(item.id)" color="red" size="small"
+                >Delete</v-btn
               >
-              <v-list-item-subtitle
-                >Description: {{ book.description }}</v-list-item-subtitle
-              >
-            </v-list-item-content>
-            <v-btn @click="deleteBook(book.id)" color="red" class="delete-btn"
-              >Delete</v-btn
-            >
-          </v-list-item>
-        </v-list-item-group>
-        <v-alert v-else>No books found</v-alert>
-      </v-list>
+            </td>
+          </tr>
+        </template>
+      </v-data-table>
 
       <!-- Back & Logout Buttons -->
       <v-row class="button-row">
@@ -82,6 +82,14 @@ export default {
       searchQuery: "",
       message: "",
       messageType: "success",
+      headers: [
+        { text: "Title", value: "title" },
+        { text: "Author", value: "author" },
+        { text: "Price ($)", value: "price" },
+        { text: "Genre", value: "genre" },
+        { text: "Description", value: "description" },
+        { text: "Actions", value: "actions", sortable: false },
+      ],
     };
   },
   setup() {
