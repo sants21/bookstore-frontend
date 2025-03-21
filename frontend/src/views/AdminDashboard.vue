@@ -1,4 +1,7 @@
 <template>
+  <nav class="navbar">
+    <NavBar />
+  </nav>
   <v-container>
     <div class="admin">
       <h1 class="title">Admin Dashboard</h1>
@@ -104,9 +107,11 @@
 import axios from "axios";
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
+import NavBar from "@/components/NavBar.vue";
 
 export default {
   name: "AdminDashboard",
+  components: { NavBar },
   data() {
     return {
       books: [],
