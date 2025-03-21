@@ -65,16 +65,10 @@ function showSnackbar(message, color) {
   snackbar.value.show = true;
 }
 </script>
-
 <template>
-  <!-- Snackbar for notifications -->
-  <v-snackbar v-model="snackbar.show" :timeout="3000" :color="snackbar.color">
-    {{ snackbar.text }}
-  </v-snackbar>
-
   <v-container>
     <v-sheet class="mx-auto" width="300">
-      <v-form ref="form">
+      <v-form ref="form" @submit.prevent="submit">
         <!-- Username field -->
         <v-text-field
           v-model="username"
@@ -95,7 +89,7 @@ function showSnackbar(message, color) {
         <!-- Action buttons -->
         <div class="d-flex flex-column">
           <!-- Sign Up button -->
-          <v-btn class="mt-4" color="success" block @click="submit">
+          <v-btn class="mt-4" color="success" block type="submit">
             Sign Up
           </v-btn>
 
@@ -118,5 +112,4 @@ function showSnackbar(message, color) {
     </v-sheet>
   </v-container>
 </template>
-
 <style scoped></style>
