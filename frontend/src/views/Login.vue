@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-sheet class="mx-auto" width="300">
-      <v-form ref="form">
+      <v-form ref="form" @submit.prevent="submit">
         <v-text-field
           v-model="username"
           :rules="usernameRules"
@@ -18,7 +18,7 @@
         ></v-text-field>
 
         <div class="d-flex flex-column">
-          <v-btn class="mt-4" color="success" block @click="submit">
+          <v-btn class="mt-4" color="success" block type="submit">
             Login
           </v-btn>
 
