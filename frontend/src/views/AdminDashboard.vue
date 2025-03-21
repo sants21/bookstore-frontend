@@ -21,46 +21,10 @@
         class="search-bar"
       />
 
-      <!-- Add Book Form -->
-      <v-form @submit.prevent="addBook" class="add-book-form">
-        <v-text-field
-          v-model="newBook.title"
-          label="Book Title"
-          required
-          outlined
-          dense
-        />
-        <v-text-field
-          v-model="newBook.author"
-          label="Author"
-          required
-          outlined
-          dense
-        />
-        <v-text-field
-          v-model="newBook.price"
-          label="Price"
-          required
-          type="number"
-          outlined
-          dense
-        />
-        <v-text-field
-          v-model="newBook.genre"
-          label="Genre"
-          required
-          outlined
-          dense
-        />
-        <v-textarea
-          v-model="newBook.description"
-          label="Description"
-          required
-          outlined
-          dense
-        />
-        <v-btn type="submit" color="primary" class="add-btn">Add Book</v-btn>
-      </v-form>
+      <!-- Add New Book Button -->
+      <v-btn @click="goToAddBook" color="primary" class="add-book-btn"
+        >Add New Book</v-btn
+      >
 
       <!-- Book List -->
       <v-list class="book-list">
@@ -71,12 +35,12 @@
               <v-list-item-subtitle>
                 {{ book.author }} - ${{ book.price }}
               </v-list-item-subtitle>
-              <v-list-item-subtitle>
-                Genre: {{ book.genre }}
-              </v-list-item-subtitle>
-              <v-list-item-subtitle>
-                Description: {{ book.description }}
-              </v-list-item-subtitle>
+              <v-list-item-subtitle
+                >Genre: {{ book.genre }}</v-list-item-subtitle
+              >
+              <v-list-item-subtitle
+                >Description: {{ book.description }}</v-list-item-subtitle
+              >
             </v-list-item-content>
             <v-btn @click="deleteBook(book.id)" color="red" class="delete-btn"
               >Delete</v-btn
@@ -115,16 +79,9 @@ export default {
   data() {
     return {
       books: [],
-      newBook: {
-        title: "",
-        author: "",
-        price: "",
-        genre: "",
-        description: "",
-      },
       searchQuery: "",
       message: "",
-      messageType: "success", // 'success' or 'error'
+      messageType: "success",
     };
   },
   setup() {
@@ -145,7 +102,11 @@ export default {
       router.push("/"); // Redirect to the home page
     };
 
-    return { logout, goBack };
+    const goToAddBook = () => {
+      router.push("/admin/add-book"); // Redirect to AddBook page
+    };
+
+    return { logout, goBack, goToAddBook };
   },
   methods: {
     async fetchBooks() {
@@ -159,46 +120,13 @@ export default {
       }
     },
 
-    async addBook() {
-      // Check for duplicate book with same title and author
-      const duplicateBook = this.books.find(
-        (book) =>
-          book.title === this.newBook.title &&
-          book.author === this.newBook.author
-      );
-
-      if (duplicateBook) {
-        this.message = "Book already added"; // Set error message
-        this.messageType = "error"; // Set message type to error
-        return;
-      }
-
-      try {
-        const response = await axios.post("/api/admin/add", this.newBook);
-        if (response.data === "Book added successfully") {
-          this.books.push({ ...this.newBook });
-          this.newBook = {
-            title: "",
-            author: "",
-            price: "",
-            genre: "",
-            description: "",
-          }; // reset form
-          this.message = "Book added successfully"; // Set success message
-          this.messageType = "success"; // Set message type to success
-        }
-      } catch (error) {
-        console.error("Error adding book:", error);
-      }
-    },
-
     async deleteBook(bookId) {
       try {
         const response = await axios.delete(`/api/admin/delete/${bookId}`);
         if (response.data === "Book deleted successfully") {
           this.books = this.books.filter((book) => book.id !== bookId);
-          this.message = "Book deleted successfully"; // Set success message
-          this.messageType = "success"; // Set message type to success
+          this.message = "Book deleted successfully";
+          this.messageType = "success";
         }
       } catch (error) {
         console.error("Error deleting book:", error);
@@ -211,64 +139,18 @@ export default {
   },
 
   mounted() {
-    this.fetchBooks(); // Initial load of books
+    this.fetchBooks();
   },
 };
 </script>
 
 <style scoped>
-h1.title {
-  text-align: center;
+.add-book-btn {
   margin-bottom: 20px;
-  font-size: 2.5rem;
-}
-
-.admin {
-  margin-top: 30px;
-  padding: 20px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.search-bar {
-  margin-bottom: 20px;
-}
-
-.add-book-form {
-  margin-bottom: 30px;
-}
-
-.add-btn {
-  margin-top: 20px;
-}
-
-.book-list {
-  margin-top: 30px;
-}
-
-.book-item {
-  border-bottom: 1px solid #ddd;
-  padding: 15px;
-  background-color: #fff;
-  margin-bottom: 10px;
-  border-radius: 8px;
-}
-
-.book-item:hover {
-  background-color: #f1f1f1;
-}
-
-.delete-btn {
-  margin-left: 10px;
+  display: block;
 }
 
 .button-row {
   margin-top: 20px;
-}
-
-.back-btn,
-.logout-btn {
-  font-size: 16px;
 }
 </style>

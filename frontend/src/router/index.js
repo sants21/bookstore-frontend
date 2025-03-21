@@ -42,6 +42,13 @@ const routes = [
       ),
     meta: { requiresAdmin: true },
   },
+  {
+    path: "/admin/add-book",
+    name: "AddBook",
+    component: () =>
+      import(/* webpackChunkName: "addBook" */ "../views/AddBook.vue"),
+    meta: { requiresAdmin: true },
+  },
 ];
 
 const router = createRouter({
