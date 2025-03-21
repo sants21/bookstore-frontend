@@ -35,13 +35,14 @@
           outlined
           dense
         />
-        <v-text-field
+        <v-select
           v-model="newBook.genre"
+          :items="genres"
           label="Genre"
           required
           outlined
           dense
-        />
+        ></v-select>
         <v-textarea
           v-model="newBook.description"
           label="Description"
@@ -77,10 +78,21 @@ export default {
         genre: "",
         description: "",
       },
-      message: "",
-      messageType: "success", // 'success' or 'error'
+      genres: [
+        "Fiction",
+        "Non-Fiction",
+        "Mystery",
+        "Fantasy",
+        "Science Fiction",
+        "Romance",
+        "Thriller",
+        "Historical",
+        "Biography",
+        "Self-Help",
+      ],
     };
   },
+
   setup() {
     const router = useRouter();
 
