@@ -49,6 +49,12 @@ const routes = [
       import(/* webpackChunkName: "addBook" */ "../views/AddBook.vue"),
     meta: { requiresAdmin: true },
   },
+  {
+    path: "/cart", // Added route for cart
+    name: "Cart",
+    component: () => import(/* webpackChunkName: "cart" */ "../views/Cart.vue"),
+    meta: { requiresAuth: true },
+  },
 ];
 
 const router = createRouter({
