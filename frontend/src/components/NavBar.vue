@@ -7,6 +7,13 @@
     <router-link v-if="isAdmin" to="/admin/dashboard"
       >Admin Dashboard</router-link
     >
+    <!-- Added cart icon with badge -->
+    <router-link to="/cart" class="cart-icon">
+      <v-icon>mdi-cart</v-icon>
+      <span v-if="cartItemCount > 0" class="cart-badge">{{
+        cartItemCount
+      }}</span>
+    </router-link>
   </nav>
 </template>
 
@@ -29,6 +36,30 @@
 .navbar a:hover,
 .navbar button:hover {
   background: #555;
+}
+
+/* Cart icon styles */
+.cart-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: auto; /* Pushes cart to the right */
+  padding: 5px 10px;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #ff5252;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
 
