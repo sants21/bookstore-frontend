@@ -75,9 +75,9 @@ router.beforeEach(async (to, from, next) => {
   // make sure if user is logged, user will not be able to see login page
   if (to.name === "Login" && isLoggedIn) {
     if (isAdmin) {
-      next({ name: "AdminDashboard" }); // Redirect admin to dashboard
+      next({ name: "AdminDashboard" });
     } else {
-      next({ name: "Home" }); // Redirect regular user to home
+      next({ name: "Home" });
     }
     return;
   }
