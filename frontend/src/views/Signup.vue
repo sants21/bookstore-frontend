@@ -1,3 +1,75 @@
+<template>
+  <v-container
+    class="d-flex align-center justify-center fill-height gradient-bg"
+  >
+    <v-card class="pa-6 rounded-lg elevation-8 bordered-card" width="420">
+      <v-card-title class="text-center text-h5 font-weight-bold text-primary">
+        Create an Account
+      </v-card-title>
+
+      <v-divider class="mb-4"></v-divider>
+
+      <v-form ref="form" @submit.prevent="submit">
+        <!-- Username Field -->
+        <v-text-field
+          v-model="username"
+          :rules="usernameRules"
+          label="Username"
+          variant="outlined"
+          density="comfortable"
+          prepend-inner-icon="mdi-account"
+          color="indigo"
+          required
+        ></v-text-field>
+
+        <!-- Password Field -->
+        <v-text-field
+          type="password"
+          v-model="password"
+          :rules="passwordRules"
+          label="Password"
+          variant="outlined"
+          density="comfortable"
+          prepend-inner-icon="mdi-lock"
+          color="indigo"
+          required
+        ></v-text-field>
+
+        <!-- Sign Up Button -->
+        <v-btn color="indigo-darken-2" block class="mt-4" type="submit">
+          Sign Up
+        </v-btn>
+
+        <!-- Reset Button -->
+        <v-btn color="red-darken-2" block class="mt-2" @click="reset">
+          Reset
+        </v-btn>
+
+        <v-divider class="my-4"></v-divider>
+
+        <!-- Login Redirect Button -->
+        <v-btn
+          color="deep-purple-accent-2"
+          block
+          variant="tonal"
+          @click="() => router.push({ name: 'Login' })"
+        >
+          Already have an account? Login
+        </v-btn>
+      </v-form>
+
+      <!-- Snackbar for Notifications -->
+      <v-snackbar
+        v-model="snackbar.show"
+        :color="snackbar.color"
+        timeout="3000"
+      >
+        {{ snackbar.text }}
+      </v-snackbar>
+    </v-card>
+  </v-container>
+</template>
+
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
@@ -65,51 +137,3 @@ function showSnackbar(message, color) {
   snackbar.value.show = true;
 }
 </script>
-<template>
-  <v-container>
-    <v-sheet class="mx-auto" width="300">
-      <v-form ref="form" @submit.prevent="submit">
-        <!-- Username field -->
-        <v-text-field
-          v-model="username"
-          :rules="usernameRules"
-          label="Username"
-          required
-        ></v-text-field>
-
-        <!-- Password field -->
-        <v-text-field
-          type="password"
-          v-model="password"
-          :rules="passwordRules"
-          label="Password"
-          required
-        ></v-text-field>
-
-        <!-- Action buttons -->
-        <div class="d-flex flex-column">
-          <!-- Sign Up button -->
-          <v-btn class="mt-4" color="success" block type="submit">
-            Sign Up
-          </v-btn>
-
-          <!-- Reset button -->
-          <v-btn class="mt-4" color="error" block @click="reset"> Reset</v-btn>
-        </div>
-
-        <!-- Redirect to Login page -->
-        <div class="d-flex flex-column">
-          <v-btn
-            class="mt-4"
-            color="primary"
-            block
-            @click="() => router.push({ name: 'Login' })"
-          >
-            Login
-          </v-btn>
-        </div>
-      </v-form>
-    </v-sheet>
-  </v-container>
-</template>
-<style scoped></style>
