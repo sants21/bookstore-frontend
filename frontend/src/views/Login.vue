@@ -1,11 +1,20 @@
 <template>
-  <v-container>
-    <v-sheet class="mx-auto" width="300">
+  <v-container class="d-flex align-center justify-center fill-height">
+    <v-card class="pa-6 rounded-lg elevation-6" width="400">
+      <v-card-title class="text-center text-h5 font-weight-bold">
+        Login
+      </v-card-title>
+
+      <v-divider class="mb-4"></v-divider>
+
       <v-form ref="form" @submit.prevent="submit">
         <v-text-field
           v-model="username"
           :rules="usernameRules"
           label="Username"
+          variant="outlined"
+          density="comfortable"
+          prepend-inner-icon="mdi-account"
           required
         ></v-text-field>
 
@@ -14,28 +23,28 @@
           v-model="password"
           :rules="passwordRules"
           label="Password"
+          variant="outlined"
+          density="comfortable"
+          prepend-inner-icon="mdi-lock"
           required
         ></v-text-field>
 
-        <div class="d-flex flex-column">
-          <v-btn class="mt-4" color="success" block type="submit">
-            Login
-          </v-btn>
+        <v-btn color="success" block class="mt-4" type="submit"> Login </v-btn>
 
-          <v-btn class="mt-4" color="error" block @click="reset"> Reset </v-btn>
-        </div>
-        <div class="d-flex flex-column">
-          <v-btn
-            class="mt-4"
-            color="primary"
-            block
-            @click="() => router.push({ name: 'Signup' })"
-          >
-            Register
-          </v-btn>
-        </div>
+        <v-btn color="error" block class="mt-2" @click="reset"> Reset </v-btn>
+
+        <v-divider class="my-4"></v-divider>
+
+        <v-btn
+          color="primary"
+          block
+          variant="tonal"
+          @click="() => router.push({ name: 'Signup' })"
+        >
+          Register
+        </v-btn>
       </v-form>
-    </v-sheet>
+    </v-card>
   </v-container>
 </template>
 
