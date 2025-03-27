@@ -42,7 +42,7 @@
           required
           outlined
           dense
-        ></v-select>
+        />
         <v-textarea
           v-model="newBook.description"
           label="Description"
@@ -50,6 +50,33 @@
           outlined
           dense
         />
+
+        <!-- Image Upload Section -->
+        <div
+          @dragover.prevent
+          @drop="handleFileDrop"
+          class="image-upload-area"
+          style="
+            border: 2px dashed #ccc;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+          "
+        >
+          <p v-if="imageUrl">
+            Image: <img :src="imageUrl" alt="Book Image" width="100" />
+          </p>
+          <p v-else>Drag and drop the book image here or click to select</p>
+          <input
+            type="file"
+            @change="handleFileChange"
+            accept="image/*"
+            style="display: none"
+            ref="fileInput"
+          />
+          <v-btn @click="triggerFileInput" color="primary">Choose Image</v-btn>
+        </div>
+
         <v-btn type="submit" color="primary" class="add-btn">Add Book</v-btn>
       </v-form>
 
@@ -63,7 +90,6 @@
 
 <script>
 import axios from "axios";
-import { useRouter } from "vue-router";
 import NavBar from "@/components/NavBar.vue";
 
 export default {
@@ -90,22 +116,34 @@ export default {
         "Biography",
         "Self-Help",
       ],
+      imageUrl: "", // To store the uploaded image URL
+      imageFile: null, // To store the file object
+      message: "",
+      messageType: "success",
     };
-  },
-
-  setup() {
-    const router = useRouter();
-
-    const goBack = () => {
-      router.push("/admin/dashboard"); // Redirect to Admin Dashboard
-    };
-
-    return { goBack, router };
   },
   methods: {
     async addBook() {
+      const formData = new FormData();
+
+      // Append all book data as separate fields
+      formData.append("title", this.newBook.title);
+      formData.append("author", this.newBook.author);
+      formData.append("price", this.newBook.price);
+      formData.append("genre", this.newBook.genre);
+      formData.append("description", this.newBook.description);
+
+      if (this.imageFile) {
+        formData.append("file", this.imageFile); // Changed from 'image' to 'file'
+      }
+
       try {
-        const response = await axios.post("/api/admin/add", this.newBook);
+        const response = await axios.post("/api/admin/add", formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
+
         if (response.data === "Book added successfully") {
           this.newBook = {
             title: "",
@@ -114,49 +152,40 @@ export default {
             genre: "",
             description: "",
           };
+          this.imageUrl = "";
+          this.imageFile = null;
           this.message = "Book added successfully";
           this.messageType = "success";
 
-          // ✅ Redirect to Admin Dashboard after 1.5 seconds
           setTimeout(() => {
             this.$router.push("/admin/dashboard");
           }, 1500);
         }
       } catch (error) {
         console.error("Error adding book:", error);
-        this.message = "Error adding book";
+        this.message =
+          "Error adding book: " + error.response?.data || error.message;
         this.messageType = "error";
       }
+    },
+    handleFileDrop(event) {
+      const file = event.dataTransfer.files[0];
+      this.handleFile(file);
+    },
+    handleFileChange(event) {
+      const file = event.target.files[0];
+      this.handleFile(file);
+    },
+    handleFile(file) {
+      this.imageFile = file;
+      this.imageUrl = URL.createObjectURL(file);
+    },
+    triggerFileInput() {
+      this.$refs.fileInput.click();
+    },
+    goBack() {
+      this.$router.push("/admin/dashboard");
     },
   },
 };
 </script>
-
-<style scoped>
-h1.title {
-  text-align: center;
-  margin-bottom: 20px;
-  font-size: 2.5rem;
-}
-
-.add-book {
-  margin-top: 30px;
-  padding: 20px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.add-book-form {
-  margin-bottom: 30px;
-}
-
-.add-btn {
-  margin-top: 20px;
-}
-
-.back-btn {
-  margin-top: 20px;
-  font-size: 16px;
-}
-</style>
