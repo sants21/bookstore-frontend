@@ -4,6 +4,9 @@
     <router-link to="/about">About</router-link>
     <router-link v-if="!isLoggedIn" to="/login">Login</router-link>
     <button v-if="isLoggedIn" @click="logout">Logout</button>
+    <router-link v-if="isLoggedIn && !isAdmin" to="/profile"
+      >Profile</router-link
+    >
     <router-link v-if="isAdmin" to="/admin/dashboard"
       >Admin Dashboard</router-link
     >
@@ -73,6 +76,9 @@ export default {
     ...mapState(["isLoggedIn", "role"]),
     isAdmin() {
       return this.role === "admin";
+    },
+    isUser() {
+      return this.role === "user";
     },
   },
   methods: {
