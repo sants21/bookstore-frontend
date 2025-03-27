@@ -11,7 +11,7 @@
       >Admin Dashboard</router-link
     >
     <!-- Added cart icon with badge -->
-    <router-link to="/cart" class="cart-icon">
+    <router-link v-if="!isAdmin" to="/cart" class="cart-icon">
       <v-icon>mdi-cart</v-icon>
       <span v-if="cartItemCount > 0" class="cart-badge">{{
         cartItemCount
