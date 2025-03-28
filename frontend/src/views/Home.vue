@@ -51,7 +51,9 @@
               >
                 View Details
               </v-btn>
-              <v-btn color="success">Add to Cart</v-btn>
+              <v-btn color="success" @click="addToCart(book)"
+                >Add to Cart</v-btn
+              >
             </v-card-actions>
           </v-card>
         </v-col>
@@ -102,10 +104,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(["isLoggedIn", "role"]),
-    isAdmin() {
-      return this.role === "admin"; // Check if the logged-in user is an admin
-    },
+    ...mapState(["isLoggedIn", "username"]),
   },
   methods: {
     ...mapActions(["clearUser"]),
@@ -114,9 +113,8 @@ export default {
       this.loading = true;
       this.error = null;
       try {
-        // Use the search endpoint but with empty query to get all books
         const response = await axios.get("/api/admin/search", {
-          params: { title: "" }, // Empty string returns all books
+          params: { title: "" },
         });
 
         if (response.data && Array.isArray(response.data)) {
@@ -139,20 +137,29 @@ export default {
         : description || "";
     },
 
-    async logout() {
-      try {
-        await axios.get("/api/logout");
-        this.clearUser();
+    async addToCart(book) {
+      if (!this.isLoggedIn) {
+        alert("You need to log in to add books to the cart.");
         this.$router.push("/login");
+        return;
+      }
+
+      try {
+        const response = await axios.post("/api/cart/add", {
+          username: this.username,
+          bookId: book.id,
+        });
+        alert("Book added to cart successfully!");
+        console.log("Add to cart response:", response);
       } catch (error) {
-        console.error("Logout failed:", error);
+        console.error("Error adding to cart:", error.response);
+        alert("Failed to add book to cart. Please try again.");
       }
     },
 
-    // Method to open the modal and display the selected book's details
     openBookDetails(book) {
       this.selectedBook = book;
-      this.dialog = true; // Open the modal
+      this.dialog = true;
     },
   },
   mounted() {
@@ -160,3 +167,4 @@ export default {
   },
 };
 </script>
+message.txt 5 KB
