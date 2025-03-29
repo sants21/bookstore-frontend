@@ -28,7 +28,7 @@
             <v-img
               :src="book.imageUrl"
               height="200"
-              cover
+              object-fit="contain"
               class="book-image"
             ></v-img>
 
