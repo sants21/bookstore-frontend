@@ -26,7 +26,7 @@
         >
           <v-card class="book-card" elevation="5">
             <v-img
-              src="https://via.placeholder.com/150x200"
+              :src="book.imageUrl"
               height="200"
               cover
               class="book-image"
