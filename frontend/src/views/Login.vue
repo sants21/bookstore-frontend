@@ -45,6 +45,11 @@
         </v-btn>
       </v-form>
     </v-card>
+
+    <!-- Snackbar Notification -->
+    <v-snackbar v-model="snackbar" :color="snackbarColor" timeout="3000">
+      {{ snackbarMessage }}
+    </v-snackbar>
   </v-container>
 </template>
 
@@ -63,6 +68,18 @@ const passwordRules = ref([(v) => !!v || "Password is required"]);
 const router = useRouter();
 const store = useStore();
 
+// Snackbar State
+const snackbar = ref(false);
+const snackbarMessage = ref("");
+const snackbarColor = ref("");
+
+// Show Snackbar Notification
+function showSnackbar(message, color = "error") {
+  snackbarMessage.value = message;
+  snackbarColor.value = color;
+  snackbar.value = true;
+}
+
 async function submit() {
   const { valid } = await form.value.validate();
   if (valid) {
@@ -77,21 +94,26 @@ async function submit() {
         // Store user data in Vuex after successful login
         store.dispatch("setLoggedInUser", response.data);
 
-        // Check the user's role and redirect accordingly
-        if (response.data.role === "admin") {
-          router.push({ name: "AdminDashboard" }); // Redirect to admin dashboard
-        } else {
-          router.push({ name: "Home" }); // Redirect to home
-        }
+        // Show success message
+        showSnackbar("Login successful! Redirecting...", "success");
+
+        // Redirect based on role
+        setTimeout(() => {
+          if (response.data.role === "admin") {
+            router.push({ name: "AdminDashboard" });
+          } else {
+            router.push({ name: "Home" });
+          }
+        }, 1500);
       } else {
-        alert("Login failed: Invalid credentials");
+        showSnackbar("Invalid username or password", "error");
       }
     } catch (error) {
       console.error("Login failed:", error);
-      alert("Login failed: An error occurred");
+      showSnackbar("An error occurred while logging in", "error");
     }
   } else {
-    alert("Form is invalid");
+    showSnackbar("Please fill in all fields", "warning");
   }
 }
 

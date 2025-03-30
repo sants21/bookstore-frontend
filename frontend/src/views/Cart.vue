@@ -195,12 +195,12 @@ export default {
   margin-top: 20px;
 }
 
-.v-data-table ::v-deep th {
+.v-data-table :deep(th) {
   font-weight: bold !important;
   background-color: #f5f5f5;
 }
 
-.v-data-table ::v-deep tr:hover {
+.v-data-table :deep(tr:hover) {
   background-color: #f9f9f9 !important;
 }
 
