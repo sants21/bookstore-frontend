@@ -92,6 +92,14 @@
       >
         Your cart is empty. Start shopping now!
       </v-alert>
+
+      <!-- Back to Home Button -->
+      <div class="text-center mt-6">
+        <v-btn color="secondary" @click="goHome" variant="flat">
+          <v-icon left>mdi-home</v-icon>
+          Back to Home
+        </v-btn>
+      </div>
     </v-container>
   </div>
 </template>
@@ -180,6 +188,9 @@ export default {
         console.error("Error removing from cart:", error);
         alert("Failed to remove item from cart. Please try again.");
       }
+    },
+    goHome() {
+      this.$router.push({ name: "Home" }); // Redirect to Home page
     },
   },
   mounted() {

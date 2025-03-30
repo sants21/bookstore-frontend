@@ -48,6 +48,14 @@
             >
           </v-form>
         </v-card>
+
+        <!-- Back to Home Button -->
+        <div class="text-center mt-4">
+          <v-btn color="secondary" @click="goHome" variant="flat">
+            <v-icon left>mdi-home</v-icon>
+            Back to Home
+          </v-btn>
+        </div>
       </v-col>
     </v-row>
   </v-container>
@@ -56,6 +64,9 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import axios from "axios";
+import { useRouter } from "vue-router";
+
+const router = useRouter();
 
 // User data refs
 const userInfo = ref({ username: "", address: "" });
@@ -84,6 +95,10 @@ const fetchUserInfo = async () => {
   } catch (error) {
     console.error("Error fetching user data:", error);
   }
+};
+
+const goHome = () => {
+  router.push({ name: "Home" });
 };
 
 // Update user details
