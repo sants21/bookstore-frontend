@@ -1,61 +1,95 @@
 <template>
-  <v-container class="mt-4">
-    <v-row>
-      <v-col cols="12" md="6">
-        <v-card>
-          <v-card-title>Update Profile</v-card-title>
-          <v-card-subtitle v-if="message" class="text-center">
-            <v-alert type="info" :value="true">{{ message }}</v-alert>
+  <v-container class="profile-container">
+    <v-row justify="center">
+      <v-col cols="12" md="8" lg="6">
+        <v-card class="profile-card" elevation="10">
+          <v-card-title class="text-center text-h5 font-weight-bold">
+            <v-icon size="28" color="primary" class="mr-2">mdi-account</v-icon>
+            Your Profile
+          </v-card-title>
+
+          <!-- Profile Avatar -->
+          <v-row justify="center">
+            <v-avatar size="100" class="mt-4">
+              <v-img
+                src="https://via.placeholder.com/100"
+                alt="User Avatar"
+              ></v-img>
+            </v-avatar>
+          </v-row>
+
+          <v-card-subtitle class="text-center text-grey-darken-1">
+            Update your details below
           </v-card-subtitle>
 
-          <v-form @submit.prevent="submitChanges">
-            <!-- Username -->
-            <v-text-field
-              v-model="newUsername"
-              label="Username"
-              :rules="[rules.required]"
-              outlined
-            />
+          <v-card-text>
+            <v-form @submit.prevent="submitChanges">
+              <!-- Username -->
+              <v-text-field
+                v-model="newUsername"
+                label="Username"
+                variant="outlined"
+                color="primary"
+                prepend-inner-icon="mdi-account"
+                :rules="[rules.required]"
+                class="mb-3"
+              />
 
-            <!-- Address -->
-            <v-text-field
-              v-model="newAddress"
-              label="Address"
-              :rules="[rules.required]"
-              outlined
-            />
+              <!-- Address -->
+              <v-text-field
+                v-model="newAddress"
+                label="Address"
+                variant="outlined"
+                color="primary"
+                prepend-inner-icon="mdi-map-marker"
+                :rules="[rules.required]"
+                class="mb-3"
+              />
 
-            <!-- Password -->
-            <v-text-field
-              v-model="newPassword"
-              label="New Password"
-              type="password"
-              :rules="[rules.password]"
-              outlined
-            />
+              <!-- Password -->
+              <v-text-field
+                v-model="newPassword"
+                label="New Password"
+                type="password"
+                variant="outlined"
+                color="primary"
+                prepend-inner-icon="mdi-lock"
+                :rules="[rules.password]"
+                class="mb-3"
+              />
 
-            <!-- Confirm Password -->
-            <v-text-field
-              v-model="confirmNewPassword"
-              label="Confirm Password"
-              type="password"
-              :rules="[rules.confirmPassword]"
-              outlined
-            />
+              <!-- Confirm Password -->
+              <v-text-field
+                v-model="confirmNewPassword"
+                label="Confirm Password"
+                type="password"
+                variant="outlined"
+                color="primary"
+                prepend-inner-icon="mdi-lock-check"
+                :rules="[rules.confirmPassword]"
+                class="mb-3"
+              />
 
-            <v-btn type="submit" color="primary" class="mt-3"
-              >Save Changes</v-btn
-            >
-          </v-form>
+              <v-btn type="submit" color="primary" block class="mt-4">
+                <v-icon left>mdi-content-save</v-icon>
+                Save Changes
+              </v-btn>
+            </v-form>
+          </v-card-text>
+
+          <!-- Status Message -->
+          <v-alert v-if="message" type="info" class="mx-4 mb-4">
+            {{ message }}
+          </v-alert>
+
+          <!-- Back to Home Button -->
+          <v-card-actions class="justify-center mb-4">
+            <v-btn color="secondary" @click="goHome" variant="tonal">
+              <v-icon left>mdi-home</v-icon>
+              Back to Home
+            </v-btn>
+          </v-card-actions>
         </v-card>
-
-        <!-- Back to Home Button -->
-        <div class="text-center mt-4">
-          <v-btn color="secondary" @click="goHome" variant="flat">
-            <v-icon left>mdi-home</v-icon>
-            Back to Home
-          </v-btn>
-        </div>
       </v-col>
     </v-row>
   </v-container>
@@ -97,6 +131,7 @@ const fetchUserInfo = async () => {
   }
 };
 
+// Navigate back to the home page
 const goHome = () => {
   router.push({ name: "Home" });
 };
@@ -158,11 +193,16 @@ onMounted(fetchUserInfo);
 </script>
 
 <style scoped>
-.v-container {
-  max-width: 600px;
-  margin: auto;
+.profile-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh; /* Make it full-page centered */
+  background-color: #f4f4f9; /* Light grey background */
 }
-.v-card {
+.profile-card {
   padding: 20px;
+  border-radius: 12px;
+  background: white;
 }
 </style>
