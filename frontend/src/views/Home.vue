@@ -6,6 +6,16 @@
     <v-container>
       <h1 class="text-center mb-6">Welcome to Our Book Store</h1>
 
+      <!-- Search Bar -->
+      <v-text-field
+        v-model="searchQuery"
+        label="Search for books by title"
+        @input="searchBooks"
+        outlined
+        dense
+        class="search-bar"
+      />
+
       <!-- Loading State -->
       <v-progress-circular
         v-if="loading"
@@ -96,6 +106,7 @@ export default {
   components: { NavBar },
   data() {
     return {
+      searchQuery: "", // Added for search functionality
       books: [],
       loading: true,
       error: null,
@@ -114,7 +125,7 @@ export default {
       this.error = null;
       try {
         const response = await axios.get("/api/admin/search", {
-          params: { title: "" },
+          params: { title: this.searchQuery }, // Updated to include searchQuery
         });
 
         if (response.data && Array.isArray(response.data)) {
@@ -129,6 +140,10 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+
+    async searchBooks() {
+      this.fetchBooks(); // Trigger search when input changes
     },
 
     truncateDescription(description) {
