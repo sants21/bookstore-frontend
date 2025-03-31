@@ -76,6 +76,7 @@
                 large
                 class="mt-4"
                 :disabled="cartItems.length === 0"
+                @click="goToCheckout"
               >
                 Proceed to Checkout
               </v-btn>
@@ -191,6 +192,9 @@ export default {
     },
     goHome() {
       this.$router.push({ name: "Home" }); // Redirect to Home page
+    },
+    goToCheckout() {
+      this.$router.push({ name: "Checkout" }); // Ensure "Checkout" matches your route name
     },
   },
   mounted() {
