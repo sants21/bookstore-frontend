@@ -1,127 +1,135 @@
 <template>
-  <v-container class="profile-container">
-    <v-row justify="center">
-      <v-col cols="12" md="8" lg="6">
-        <v-card class="profile-card" elevation="10">
-          <v-card-title class="text-center text-h5 font-weight-bold">
-            <v-icon size="28" color="primary" class="mr-2">mdi-account</v-icon>
-            Your Profile
-          </v-card-title>
+  <div>
+    <!-- ✅ Global Navbar -->
+    <NavbarComponent />
 
-          <!-- Profile Avatar -->
-          <v-row justify="center">
-            <v-avatar size="100" class="mt-4">
-              <v-img
-                src="https://via.placeholder.com/100"
-                alt="User Avatar"
-              ></v-img>
-            </v-avatar>
-          </v-row>
+    <v-container class="profile-container">
+      <v-row justify="center">
+        <v-col cols="12" md="8" lg="6">
+          <v-card class="profile-card" elevation="10">
+            <v-card-title class="text-center text-h5 font-weight-bold">
+              <v-icon size="28" color="primary" class="mr-2"
+                >mdi-account</v-icon
+              >
+              Your Profile
+            </v-card-title>
 
-          <v-card-subtitle class="text-center text-grey-darken-1">
-            Update your details below
-          </v-card-subtitle>
-
-          <v-card-text>
-            <!-- Username -->
-            <v-row align="center">
-              <v-col cols="9">
-                <v-text-field
-                  v-model="newUsername"
-                  label="Username"
-                  variant="outlined"
-                  color="primary"
-                  prepend-inner-icon="mdi-account"
-                  :rules="[rules.required]"
-                />
-              </v-col>
-              <v-col cols="3" class="d-flex justify-end">
-                <v-btn color="primary" @click="updateUsername" icon>
-                  <v-icon>mdi-content-save</v-icon>
-                </v-btn>
-              </v-col>
+            <!-- Profile Avatar -->
+            <v-row justify="center">
+              <v-avatar size="100" class="mt-4">
+                <v-img
+                  src="https://via.placeholder.com/100"
+                  alt="User Avatar"
+                ></v-img>
+              </v-avatar>
             </v-row>
 
-            <v-divider class="my-3"></v-divider>
+            <v-card-subtitle class="text-center text-grey-darken-1">
+              Update your details below
+            </v-card-subtitle>
 
-            <!-- Address -->
-            <v-row align="center">
-              <v-col cols="9">
-                <v-text-field
-                  v-model="newAddress"
-                  label="Address"
-                  variant="outlined"
-                  color="primary"
-                  prepend-inner-icon="mdi-map-marker"
-                  :rules="[rules.required]"
-                />
-              </v-col>
-              <v-col cols="3" class="d-flex justify-end">
-                <v-btn color="primary" @click="updateAddress" icon>
-                  <v-icon>mdi-content-save</v-icon>
-                </v-btn>
-              </v-col>
-            </v-row>
+            <v-card-text>
+              <!-- Username -->
+              <v-row align="center">
+                <v-col cols="9">
+                  <v-text-field
+                    v-model="newUsername"
+                    label="Username"
+                    variant="outlined"
+                    color="primary"
+                    prepend-inner-icon="mdi-account"
+                    :rules="[rules.required]"
+                  />
+                </v-col>
+                <v-col cols="3" class="d-flex justify-end">
+                  <v-btn color="primary" @click="updateUsername" icon>
+                    <v-icon>mdi-content-save</v-icon>
+                  </v-btn>
+                </v-col>
+              </v-row>
 
-            <v-divider class="my-3"></v-divider>
+              <v-divider class="my-3"></v-divider>
 
-            <!-- Change Password -->
-            <v-row>
-              <v-col cols="12">
-                <v-text-field
-                  v-model="newPassword"
-                  label="New Password"
-                  type="password"
-                  variant="outlined"
-                  color="primary"
-                  prepend-inner-icon="mdi-lock"
-                  :rules="[rules.password]"
-                />
-              </v-col>
-              <v-col cols="12">
-                <v-text-field
-                  v-model="confirmNewPassword"
-                  label="Confirm Password"
-                  type="password"
-                  variant="outlined"
-                  color="primary"
-                  prepend-inner-icon="mdi-lock-check"
-                  :rules="[rules.confirmPassword]"
-                />
-              </v-col>
-              <v-col cols="12" class="text-right">
-                <v-btn color="primary" @click="updatePassword">
-                  <v-icon left>mdi-lock-reset</v-icon> Change Password
-                </v-btn>
-              </v-col>
-            </v-row>
-          </v-card-text>
+              <!-- Address -->
+              <v-row align="center">
+                <v-col cols="9">
+                  <v-text-field
+                    v-model="newAddress"
+                    label="Address"
+                    variant="outlined"
+                    color="primary"
+                    prepend-inner-icon="mdi-map-marker"
+                    :rules="[rules.required]"
+                  />
+                </v-col>
+                <v-col cols="3" class="d-flex justify-end">
+                  <v-btn color="primary" @click="updateAddress" icon>
+                    <v-icon>mdi-content-save</v-icon>
+                  </v-btn>
+                </v-col>
+              </v-row>
 
-          <!-- Snackbar Notification -->
-          <v-snackbar v-model="snackbar" :timeout="3000" color="green">
-            {{ snackbarMessage }}
-            <template v-slot:actions>
-              <v-btn text @click="snackbar = false"> Close </v-btn>
-            </template>
-          </v-snackbar>
+              <v-divider class="my-3"></v-divider>
 
-          <!-- Back to Home Button -->
-          <v-card-actions class="justify-center mb-4">
-            <v-btn color="secondary" @click="goHome" variant="tonal">
-              <v-icon left>mdi-home</v-icon>
-              Back to Home
-            </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-container>
+              <!-- Change Password -->
+              <v-row>
+                <v-col cols="12">
+                  <v-text-field
+                    v-model="newPassword"
+                    label="New Password"
+                    type="password"
+                    variant="outlined"
+                    color="primary"
+                    prepend-inner-icon="mdi-lock"
+                    :rules="[rules.password]"
+                  />
+                </v-col>
+                <v-col cols="12">
+                  <v-text-field
+                    v-model="confirmNewPassword"
+                    label="Confirm Password"
+                    type="password"
+                    variant="outlined"
+                    color="primary"
+                    prepend-inner-icon="mdi-lock-check"
+                    :rules="[rules.confirmPassword]"
+                  />
+                </v-col>
+                <v-col cols="12" class="text-right">
+                  <v-btn color="primary" @click="updatePassword">
+                    <v-icon left>mdi-lock-reset</v-icon> Change Password
+                  </v-btn>
+                </v-col>
+              </v-row>
+            </v-card-text>
+
+            <!-- Snackbar Notification -->
+            <v-snackbar v-model="snackbar" :timeout="3000" color="green">
+              {{ snackbarMessage }}
+              <template v-slot:actions>
+                <v-btn text @click="snackbar = false"> Close </v-btn>
+              </template>
+            </v-snackbar>
+
+            <!-- Back to Home Button -->
+            <v-card-actions class="justify-center mb-4">
+              <v-btn color="secondary" @click="goHome" variant="tonal">
+                <v-icon left>mdi-home</v-icon>
+                Back to Home
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </v-container>
+  </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from "vue";
 import axios from "axios";
 import { useRouter } from "vue-router";
+import NavbarComponent from "@/components/NavBar.vue";
 
 const router = useRouter();
 
