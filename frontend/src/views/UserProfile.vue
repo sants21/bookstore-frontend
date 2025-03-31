@@ -23,64 +23,87 @@
           </v-card-subtitle>
 
           <v-card-text>
-            <v-form @submit.prevent="submitChanges">
-              <!-- Username -->
-              <v-text-field
-                v-model="newUsername"
-                label="Username"
-                variant="outlined"
-                color="primary"
-                prepend-inner-icon="mdi-account"
-                :rules="[rules.required]"
-                class="mb-3"
-              />
+            <!-- Username -->
+            <v-row align="center">
+              <v-col cols="9">
+                <v-text-field
+                  v-model="newUsername"
+                  label="Username"
+                  variant="outlined"
+                  color="primary"
+                  prepend-inner-icon="mdi-account"
+                  :rules="[rules.required]"
+                />
+              </v-col>
+              <v-col cols="3" class="d-flex justify-end">
+                <v-btn color="primary" @click="updateUsername" icon>
+                  <v-icon>mdi-content-save</v-icon>
+                </v-btn>
+              </v-col>
+            </v-row>
 
-              <!-- Address -->
-              <v-text-field
-                v-model="newAddress"
-                label="Address"
-                variant="outlined"
-                color="primary"
-                prepend-inner-icon="mdi-map-marker"
-                :rules="[rules.required]"
-                class="mb-3"
-              />
+            <v-divider class="my-3"></v-divider>
 
-              <!-- Password -->
-              <v-text-field
-                v-model="newPassword"
-                label="New Password"
-                type="password"
-                variant="outlined"
-                color="primary"
-                prepend-inner-icon="mdi-lock"
-                :rules="[rules.password]"
-                class="mb-3"
-              />
+            <!-- Address -->
+            <v-row align="center">
+              <v-col cols="9">
+                <v-text-field
+                  v-model="newAddress"
+                  label="Address"
+                  variant="outlined"
+                  color="primary"
+                  prepend-inner-icon="mdi-map-marker"
+                  :rules="[rules.required]"
+                />
+              </v-col>
+              <v-col cols="3" class="d-flex justify-end">
+                <v-btn color="primary" @click="updateAddress" icon>
+                  <v-icon>mdi-content-save</v-icon>
+                </v-btn>
+              </v-col>
+            </v-row>
 
-              <!-- Confirm Password -->
-              <v-text-field
-                v-model="confirmNewPassword"
-                label="Confirm Password"
-                type="password"
-                variant="outlined"
-                color="primary"
-                prepend-inner-icon="mdi-lock-check"
-                :rules="[rules.confirmPassword]"
-                class="mb-3"
-              />
+            <v-divider class="my-3"></v-divider>
 
-              <v-btn type="submit" color="primary" block class="mt-4">
-                <v-icon left>mdi-content-save</v-icon>
-                Save Changes
-              </v-btn>
-            </v-form>
+            <!-- Change Password -->
+            <v-row>
+              <v-col cols="12">
+                <v-text-field
+                  v-model="newPassword"
+                  label="New Password"
+                  type="password"
+                  variant="outlined"
+                  color="primary"
+                  prepend-inner-icon="mdi-lock"
+                  :rules="[rules.password]"
+                />
+              </v-col>
+              <v-col cols="12">
+                <v-text-field
+                  v-model="confirmNewPassword"
+                  label="Confirm Password"
+                  type="password"
+                  variant="outlined"
+                  color="primary"
+                  prepend-inner-icon="mdi-lock-check"
+                  :rules="[rules.confirmPassword]"
+                />
+              </v-col>
+              <v-col cols="12" class="text-right">
+                <v-btn color="primary" @click="updatePassword">
+                  <v-icon left>mdi-lock-reset</v-icon> Change Password
+                </v-btn>
+              </v-col>
+            </v-row>
           </v-card-text>
 
-          <!-- Status Message -->
-          <v-alert v-if="message" type="info" class="mx-4 mb-4">
-            {{ message }}
-          </v-alert>
+          <!-- Snackbar Notification -->
+          <v-snackbar v-model="snackbar" :timeout="3000" color="green">
+            {{ snackbarMessage }}
+            <template v-slot:actions>
+              <v-btn text @click="snackbar = false"> Close </v-btn>
+            </template>
+          </v-snackbar>
 
           <!-- Back to Home Button -->
           <v-card-actions class="justify-center mb-4">
@@ -108,7 +131,10 @@ const newUsername = ref("");
 const newAddress = ref("");
 const newPassword = ref("");
 const confirmNewPassword = ref("");
-const message = ref("");
+
+// Snackbar
+const snackbar = ref(false);
+const snackbarMessage = ref("");
 
 // Validation rules
 const rules = {
@@ -136,55 +162,59 @@ const goHome = () => {
   router.push({ name: "Home" });
 };
 
-// Update user details
-const submitChanges = async () => {
-  message.value = "";
+// Show snackbar
+const showSnackbar = (message) => {
+  snackbarMessage.value = message;
+  snackbar.value = true;
+};
 
-  // Update username if changed
-  if (newUsername.value && newUsername.value !== userInfo.value.username) {
-    try {
-      const response = await axios.put("/api/user/update-username", {
-        newUsername: newUsername.value,
-      });
-      message.value += "\n" + response.data.message;
-      userInfo.value.username = newUsername.value;
-    } catch (error) {
-      message.value +=
-        "\n" + (error.response?.data.message || "Error updating username");
-    }
+// Update username
+const updateUsername = async () => {
+  if (!newUsername.value || newUsername.value === userInfo.value.username)
+    return;
+
+  try {
+    const response = await axios.put("/api/user/update-username", {
+      newUsername: newUsername.value,
+    });
+    showSnackbar(response.data.message);
+    userInfo.value.username = newUsername.value;
+  } catch (error) {
+    showSnackbar(error.response?.data.message || "Error updating username");
+  }
+};
+
+// Update address
+const updateAddress = async () => {
+  if (!newAddress.value || newAddress.value === userInfo.value.address) return;
+
+  try {
+    const response = await axios.put("/api/user/update-address", {
+      newAddress: newAddress.value,
+    });
+    showSnackbar(response.data.message);
+    userInfo.value.address = newAddress.value;
+  } catch (error) {
+    showSnackbar(error.response?.data.message || "Error updating address");
+  }
+};
+
+// Update password
+const updatePassword = async () => {
+  if (!newPassword.value || newPassword.value !== confirmNewPassword.value) {
+    showSnackbar("Passwords do not match!");
+    return;
   }
 
-  // Update address if changed
-  if (newAddress.value && newAddress.value !== userInfo.value.address) {
-    try {
-      const response = await axios.put("/api/user/update-address", {
-        newAddress: newAddress.value,
-      });
-      message.value += "\n" + response.data.message;
-      userInfo.value.address = newAddress.value;
-    } catch (error) {
-      message.value +=
-        "\n" + (error.response?.data.message || "Error updating address");
-    }
-  }
-
-  // Update password if provided
-  if (newPassword.value) {
-    if (newPassword.value !== confirmNewPassword.value) {
-      message.value += "\nPasswords do not match!";
-      return;
-    }
-    try {
-      const response = await axios.put("/api/user/update-password", {
-        newPassword: newPassword.value,
-      });
-      message.value = response.data.message;
-      newPassword.value = "";
-      confirmNewPassword.value = "";
-    } catch (error) {
-      console.error("Error updating password:", error.response?.data);
-      message.value = error.response?.data.message || "Error updating password";
-    }
+  try {
+    const response = await axios.put("/api/user/update-password", {
+      newPassword: newPassword.value,
+    });
+    showSnackbar(response.data.message);
+    newPassword.value = "";
+    confirmNewPassword.value = "";
+  } catch (error) {
+    showSnackbar(error.response?.data.message || "Error updating password");
   }
 };
 
