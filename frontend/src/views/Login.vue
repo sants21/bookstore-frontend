@@ -47,8 +47,29 @@
     </v-card>
 
     <!-- Snackbar Notification -->
-    <v-snackbar v-model="snackbar" :color="snackbarColor" timeout="3000">
-      {{ snackbarMessage }}
+    <v-snackbar
+      v-model="snackbar"
+      :timeout="3000"
+      location="bottom right"
+      min-width="300"
+      elevation="24"
+      rounded="pill"
+    >
+      <div class="d-flex align-center">
+        <v-icon color="success" class="mr-2">mdi-check-circle</v-icon>
+        {{ snackbarMessage }}
+      </div>
+      <template v-slot:actions>
+        <v-btn
+          icon
+          variant="text"
+          color="white"
+          @click="snackbar = false"
+          size="small"
+        >
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+      </template>
     </v-snackbar>
   </v-container>
 </template>

@@ -1,68 +1,50 @@
 <template>
-  <nav class="navbar">
-    <router-link to="/">Home</router-link>
-    <router-link to="/about">About</router-link>
-    <router-link v-if="!isLoggedIn" to="/login">Login</router-link>
-    <button v-if="isLoggedIn" @click="logout">Logout</button>
-    <router-link v-if="isLoggedIn && !isAdmin" to="/profile"
-      >Profile</router-link
-    >
-    <router-link v-if="isAdmin" to="/admin/dashboard"
-      >Admin Dashboard</router-link
-    >
-    <!-- Added cart icon with badge -->
-    <router-link v-if="!isAdmin" to="/cart" class="cart-icon">
-      <v-icon>mdi-cart</v-icon>
-      <span v-if="cartItemCount > 0" class="cart-badge">{{
-        cartItemCount
-      }}</span>
-    </router-link>
-  </nav>
+  <v-app-bar color="primary" dense dark app>
+    <!-- ✅ Brand Logo -->
+    <v-toolbar-title>
+      <router-link to="/" class="brand-logo">📚 MyBookStore</router-link>
+    </v-toolbar-title>
+
+    <!-- ✅ Navigation Links -->
+    <v-spacer />
+    <v-btn v-if="!isLoggedIn" to="/login" text>Login</v-btn>
+    <v-btn to="/about" text>About</v-btn>
+
+    <v-btn v-if="isLoggedIn" to="/profile" text>Profile</v-btn>
+    <v-btn v-if="isAdmin" to="/admin/dashboard" text>Admin Dashboard</v-btn>
+
+    <!-- ✅ Cart Icon with Badge (for users) -->
+    <v-btn v-if="isLoggedIn" to="/cart" icon>
+      <v-badge color="red" v-if="cartItemCount > 0" content="!" overlap>
+        <v-icon>mdi-cart</v-icon>
+      </v-badge>
+      <v-icon v-else>mdi-cart-outline</v-icon>
+    </v-btn>
+
+    <!-- ✅ Logout Button (Separated) -->
+    <v-divider vertical class="mx-2" />
+    <v-btn v-if="isLoggedIn" color="red" @click="logout">
+      <v-icon left>mdi-logout</v-icon>
+      Logout
+    </v-btn>
+  </v-app-bar>
 </template>
 
 <style scoped>
-.navbar {
-  display: flex;
-  gap: 20px;
-  padding: 10px;
-  background: #333;
-}
-.navbar a,
-.navbar button {
+.brand-logo {
+  font-size: 20px;
+  font-weight: bold;
   color: white;
   text-decoration: none;
-  padding: 5px 10px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-}
-.navbar a:hover,
-.navbar button:hover {
-  background: #555;
 }
 
-/* Cart icon styles */
-.cart-icon {
-  position: relative;
-  display: flex;
-  align-items: center;
-  margin-left: auto; /* Pushes cart to the right */
-  padding: 5px 10px;
+.v-btn {
+  text-transform: none;
 }
 
-.cart-badge {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  background: #ff5252;
-  color: white;
-  border-radius: 50%;
-  width: 18px;
-  height: 18px;
-  font-size: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.v-divider {
+  background-color: white;
+  opacity: 0.5;
 }
 </style>
 
@@ -85,9 +67,9 @@ export default {
     ...mapActions(["clearUser"]),
     async logout() {
       try {
-        await axios.get("/api/logout"); // Clear the session on the server
-        this.clearUser(); // Clear the user state in Vuex
-        this.$router.push("/login"); // Redirect to the login page
+        await axios.get("/api/logout");
+        this.clearUser();
+        this.$router.push("/login");
       } catch (error) {
         console.error("Logout failed:", error);
       }

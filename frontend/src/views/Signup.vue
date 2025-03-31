@@ -58,13 +58,30 @@
         </v-btn>
       </v-form>
 
-      <!-- Snackbar for Notifications -->
+      <!-- Snackbar Notification -->
       <v-snackbar
-        v-model="snackbar.show"
-        :color="snackbar.color"
-        timeout="3000"
+        v-model="snackbar"
+        :timeout="3000"
+        location="bottom right"
+        min-width="300"
+        elevation="24"
+        rounded="pill"
       >
-        {{ snackbar.text }}
+        <div class="d-flex align-center">
+          <v-icon color="success" class="mr-2">mdi-check-circle</v-icon>
+          {{ snackbarMessage }}
+        </div>
+        <template v-slot:actions>
+          <v-btn
+            icon
+            variant="text"
+            color="white"
+            @click="snackbar = false"
+            size="small"
+          >
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </template>
       </v-snackbar>
     </v-card>
   </v-container>
@@ -86,11 +103,9 @@ const usernameRules = ref([(v) => !!v || "Username is required"]);
 const passwordRules = ref([(v) => !!v || "Password is required"]);
 
 // Snackbar state
-const snackbar = ref({
-  show: false,
-  text: "",
-  color: "",
-});
+const snackbar = ref(false);
+const snackbarMessage = ref("");
+const snackbarColor = ref("");
 
 // Submit function
 async function submit() {
@@ -134,8 +149,8 @@ function reset() {
 
 // Show snackbar with dynamic message and color
 function showSnackbar(message, color) {
-  snackbar.value.text = message;
-  snackbar.value.color = color;
-  snackbar.value.show = true;
+  snackbarMessage.value = message;
+  snackbarColor.value = color;
+  snackbar.value = true;
 }
 </script>

@@ -74,6 +74,32 @@
         No books available at the moment. Please check back later.
       </v-alert>
 
+      <!-- Snackbar Notification -->
+      <v-snackbar
+        v-model="snackbar"
+        :timeout="3000"
+        location="bottom right"
+        min-width="300"
+        elevation="24"
+        rounded="pill"
+      >
+        <div class="d-flex align-center">
+          <v-icon color="success" class="mr-2">mdi-check-circle</v-icon>
+          {{ snackbarMessage }}
+        </div>
+        <template v-slot:actions>
+          <v-btn
+            icon
+            variant="text"
+            color="white"
+            @click="snackbar = false"
+            size="small"
+          >
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </template>
+      </v-snackbar>
+
       <!-- Modal for displaying book details -->
       <v-dialog v-model="dialog" max-width="600px">
         <v-card>
@@ -112,6 +138,8 @@ export default {
       error: null,
       dialog: false,
       selectedBook: null, // Track the selected book for the modal
+      snackbar: false,
+      snackbarMessage: "",
     };
   },
   computed: {
@@ -154,21 +182,23 @@ export default {
 
     async addToCart(book) {
       if (!this.isLoggedIn) {
-        alert("You need to log in to add books to the cart.");
+        this.snackbarMessage = "You need to log in to add books to the cart.";
+        this.snackbar = true;
         this.$router.push("/login");
         return;
       }
 
       try {
-        const response = await axios.post("/api/cart/add", {
+        await axios.post("/api/cart/add", {
           username: this.username,
           bookId: book.id,
         });
-        alert("Book added to cart successfully!");
-        console.log("Add to cart response:", response);
+        this.snackbarMessage = "Book added to cart successfully!";
+        this.snackbar = true;
       } catch (error) {
         console.error("Error adding to cart:", error.response);
-        alert("Failed to add book to cart. Please try again.");
+        this.snackbarMessage = "Failed to add book to cart. Please try again.";
+        this.snackbar = true;
       }
     },
 
