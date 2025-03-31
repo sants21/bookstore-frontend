@@ -10,11 +10,11 @@
     <v-btn v-if="!isLoggedIn" to="/login" text>Login</v-btn>
     <v-btn to="/about" text>About</v-btn>
 
-    <v-btn v-if="isLoggedIn && !isAdmin" to="/profile" text>Profile</v-btn>
+    <v-btn v-if="isLoggedIn" to="/profile" text>Profile</v-btn>
     <v-btn v-if="isAdmin" to="/admin/dashboard" text>Admin Dashboard</v-btn>
 
     <!-- ✅ Cart Icon with Badge (for users) -->
-    <v-btn v-if="isLoggedIn && !isAdmin" to="/cart" icon>
+    <v-btn v-if="isLoggedIn" to="/cart" icon>
       <v-badge color="red" v-if="cartItemCount > 0" content="!" overlap>
         <v-icon>mdi-cart</v-icon>
       </v-badge>

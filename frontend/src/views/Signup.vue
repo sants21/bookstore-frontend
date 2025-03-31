@@ -66,18 +66,9 @@
         min-width="300"
         elevation="24"
         rounded="pill"
-        :color="snackbarColor"
       >
         <div class="d-flex align-center">
-          <v-icon v-if="snackbarColor === 'success'" color="white" class="mr-2"
-            >mdi-check-circle</v-icon
-          >
-          <v-icon v-if="snackbarColor === 'error'" color="white" class="mr-2"
-            >mdi-alert-circle</v-icon
-          >
-          <v-icon v-if="snackbarColor === 'warning'" color="white" class="mr-2"
-            >mdi-alert</v-icon
-          >
+          <v-icon color="success" class="mr-2">mdi-check-circle</v-icon>
           {{ snackbarMessage }}
         </div>
         <template v-slot:actions>
