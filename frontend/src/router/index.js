@@ -82,6 +82,13 @@ const routes = [
     meta: { requiresAuth: true },
     props: true,
   },
+  {
+    path: "/my-orders", // Added route for cart
+    name: "MyOrders",
+    component: () =>
+      import(/* webpackChunkName: "cart" */ "../views/MyOrders.vue"),
+    meta: { requiresAuth: true },
+  },
 ];
 
 const router = createRouter({
