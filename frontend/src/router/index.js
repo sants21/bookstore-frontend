@@ -68,6 +68,13 @@ const routes = [
       import(/* webpackChunkName: "checkout" */ "../views/Checkout.vue"),
     meta: { requiresAuth: true },
   },
+  {
+    path: "/confirmation",
+    name: "Confirmation",
+    component: () => import("../views/Confirmation.vue"),
+    meta: { requiresAuth: true },
+    props: true,
+  },
 ];
 
 const router = createRouter({
