@@ -50,6 +50,13 @@ const routes = [
     meta: { requiresAdmin: true },
   },
   {
+    path: "/admin/view-orders", // Add this line for View Orders page
+    name: "ViewOrders",
+    component: () =>
+      import(/* webpackChunkName: "viewOrders" */ "../views/ViewOrders.vue"),
+    meta: { requiresAdmin: true }, // You can set access control for admin
+  },
+  {
     path: "/cart", // Added route for cart
     name: "Cart",
     component: () => import(/* webpackChunkName: "cart" */ "../views/Cart.vue"),

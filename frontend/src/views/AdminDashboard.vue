@@ -26,6 +26,11 @@
         >Add New Book</v-btn
       >
 
+      <!-- View Orders Button -->
+      <v-btn @click="goToViewOrders" color="primary" class="view-orders-btn"
+        >View Orders</v-btn
+      >
+
       <!-- Book List -->
       <v-data-table
         :headers="headers"
@@ -114,7 +119,11 @@ export default {
       router.push("/admin/add-book"); // Redirect to AddBook page
     };
 
-    return { logout, goBack, goToAddBook };
+    const goToViewOrders = () => {
+      router.push("/admin/view-orders"); // Redirect to View Orders page
+    };
+
+    return { logout, goBack, goToAddBook, goToViewOrders };
   },
   methods: {
     async fetchBooks() {
