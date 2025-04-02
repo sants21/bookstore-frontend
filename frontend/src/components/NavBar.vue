@@ -12,6 +12,7 @@
 
     <v-btn v-if="isLoggedIn" to="/profile" text>Profile</v-btn>
     <v-btn v-if="isAdmin" to="/admin/dashboard" text>Admin Dashboard</v-btn>
+    <v-btn v-if="isLoggedIn" to="/my-orders" text>My Orders</v-btn>
 
     <!-- ✅ Cart Icon with Badge (for users) -->
     <v-btn v-if="isLoggedIn" to="/cart" icon>
