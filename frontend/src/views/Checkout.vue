@@ -2,174 +2,315 @@
   <v-container>
     <h1 class="text-center mb-6">Checkout</h1>
 
-    <v-stepper v-model="step">
+    <v-stepper v-model="step" class="elevation-0">
       <v-stepper-header>
-        <v-stepper-item :value="1" title="Customer Info" />
-        <v-stepper-item :value="2" title="Shipping Method" />
-        <v-stepper-item :value="3" title="Payment Method" />
+        <v-stepper-item
+          :value="1"
+          :complete="step > 1"
+          title="Customer Info"
+        ></v-stepper-item>
+        <v-divider></v-divider>
+        <v-stepper-item
+          :value="2"
+          :complete="step > 2"
+          title="Shipping"
+        ></v-stepper-item>
+        <v-divider></v-divider>
+        <v-stepper-item :value="3" title="Payment"></v-stepper-item>
       </v-stepper-header>
 
       <v-stepper-window>
         <!-- Step 1: Customer Information -->
         <v-stepper-window-item :value="1">
-          <v-card flat class="pa-4">
-            <h2>Step 1: Customer Information</h2>
-            <v-text-field
-              v-model="customerInfo.name"
-              label="Full Name"
-              required
-              outlined
-            ></v-text-field>
-            <v-text-field
-              v-model="customerInfo.email"
-              label="Email Address"
-              required
-              outlined
-            ></v-text-field>
-            <v-text-field
-              v-model="customerInfo.phone"
-              label="Phone Number"
-              required
-              outlined
-            ></v-text-field>
-            <v-textarea
-              v-model="customerInfo.shippingAddress"
-              label="Shipping Address"
-              required
-              outlined
-              rows="3"
-            ></v-textarea>
-            <v-btn color="primary" @click="nextStep">Next</v-btn>
+          <v-card flat class="pa-4 mt-4">
+            <h2 class="mb-4">Customer Information</h2>
+            <v-form ref="customerForm">
+              <v-text-field
+                v-model="customerInfo.name"
+                label="Full Name"
+                outlined
+                dense
+                :rules="nameRules"
+              ></v-text-field>
+
+              <v-text-field
+                v-model="customerInfo.email"
+                label="Email Address"
+                outlined
+                dense
+                :rules="emailRules"
+              ></v-text-field>
+
+              <v-text-field
+                v-model="customerInfo.phone"
+                label="Phone Number"
+                outlined
+                dense
+                :rules="phoneRules"
+              ></v-text-field>
+
+              <v-textarea
+                v-model="customerInfo.shippingAddress"
+                label="Shipping Address"
+                outlined
+                dense
+                rows="3"
+                :rules="addressRules"
+              ></v-textarea>
+
+              <div class="d-flex justify-end mt-4">
+                <v-btn
+                  color="primary"
+                  @click="validateStep1"
+                  :loading="loading"
+                >
+                  Continue to Shipping
+                  <v-icon right>mdi-arrow-right</v-icon>
+                </v-btn>
+              </div>
+            </v-form>
           </v-card>
         </v-stepper-window-item>
 
         <!-- Step 2: Shipping Method -->
         <v-stepper-window-item :value="2">
-          <v-card flat class="pa-4">
-            <h2>Step 2: Shipping Method</h2>
-            <v-select
-              v-model="shippingMethod"
-              :items="shippingMethods"
-              label="Select Shipping Method"
-              required
-              outlined
-            ></v-select>
-            <v-btn color="secondary" @click="prevStep">Back</v-btn>
-            <v-btn color="primary" @click="nextStep">Next</v-btn>
+          <v-card flat class="pa-4 mt-4">
+            <h2 class="mb-4">Shipping Method</h2>
+            <v-form ref="shippingForm">
+              <v-select
+                v-model="shippingMethod"
+                :items="shippingMethods"
+                label="Select Shipping Method"
+                outlined
+                dense
+                :rules="shippingRules"
+                item-text="name"
+                item-value="value"
+                return-object
+              ></v-select>
+
+              <div class="d-flex justify-space-between mt-4">
+                <v-btn color="secondary" @click="step--">
+                  <v-icon left>mdi-arrow-left</v-icon>
+                  Back
+                </v-btn>
+
+                <v-btn
+                  color="primary"
+                  @click="validateStep2"
+                  :loading="loading"
+                >
+                  Continue to Payment
+                  <v-icon right>mdi-arrow-right</v-icon>
+                </v-btn>
+              </div>
+            </v-form>
           </v-card>
         </v-stepper-window-item>
 
         <!-- Step 3: Payment Method -->
         <v-stepper-window-item :value="3">
-          <v-card flat class="pa-4">
-            <h2>Step 3: Payment Method</h2>
-            <v-radio-group v-model="paymentType">
-              <v-radio label="Bank Transfer" value="Bank Transfer"></v-radio>
-              <v-radio label="Online Payment" value="Online Payment"></v-radio>
-              <v-radio
-                label="Credit/Debit Card"
-                value="Credit/Debit Card"
-              ></v-radio>
-              <v-radio label="Pay on Delivery" value="POD"></v-radio>
-            </v-radio-group>
+          <v-card flat class="pa-4 mt-4">
+            <h2 class="mb-4">Payment Method</h2>
+            <v-form ref="paymentForm" lazy-validation>
+              <v-radio-group
+                v-model="paymentType"
+                :rules="paymentTypeRules"
+                mandatory
+              >
+                <v-radio
+                  label="Bank Transfer"
+                  value="bank_transfer"
+                  class="mb-2"
+                ></v-radio>
 
-            <!-- Bank Transfer Fields -->
-            <div v-if="paymentType === 'Bank Transfer'">
-              <v-select
-                v-model="bank"
-                :items="thaiBanks"
-                label="Select Bank"
-                required
-                outlined
-              ></v-select>
-              <v-text-field
-                v-model="bankAccount"
-                label="Bank Account Number"
-                required
-                outlined
-              ></v-text-field>
-              <v-text-field
-                v-model="bankAccountHolder"
-                label="Holder's Full Name"
-                required
-                outlined
-              ></v-text-field>
-            </div>
+                <div v-if="paymentType === 'bank_transfer'" class="ml-8 mb-4">
+                  <v-select
+                    v-model="bankDetails.bank"
+                    :items="thaiBanks"
+                    label="Bank"
+                    outlined
+                    dense
+                    :rules="bankRules"
+                  ></v-select>
 
-            <!-- Online Payment Fields -->
-            <div v-if="paymentType === 'Online Payment'">
-              <v-select
-                v-model="onlinePaymentMethod"
-                :items="onlinePaymentOptions"
-                label="Select Payment Method"
-                required
-                outlined
-              ></v-select>
-              <v-text-field
-                v-model="onlinePaymentUsername"
-                label="Account Email/Username"
-                required
-                outlined
-              ></v-text-field>
-            </div>
+                  <v-text-field
+                    v-model="bankDetails.accountNumber"
+                    label="Account Number"
+                    outlined
+                    dense
+                    :rules="accountNumberRules"
+                  ></v-text-field>
 
-            <!-- Credit/Debit Card Fields -->
-            <div v-if="paymentType === 'Credit/Debit Card'">
-              <v-text-field
-                v-model="cardNumber"
-                label="Card Number"
-                required
-                outlined
-              ></v-text-field>
-              <v-text-field
-                v-model="cardExpiration"
-                label="Expiration Date (MM/YY)"
-                required
-                outlined
-              ></v-text-field>
-              <v-text-field
-                v-model="cardCVV"
-                label="CVV"
-                required
-                outlined
-              ></v-text-field>
-            </div>
+                  <v-text-field
+                    v-model="bankDetails.accountName"
+                    label="Account Holder Name"
+                    outlined
+                    dense
+                    :rules="accountNameRules"
+                  ></v-text-field>
+                </div>
 
-            <v-btn color="secondary" @click="prevStep">Back</v-btn>
-            <v-btn color="success" @click="submitCheckout"
-              >Confirm & Submit</v-btn
-            >
+                <v-radio
+                  label="Credit/Debit Card"
+                  value="credit_card"
+                  class="mb-2"
+                ></v-radio>
+
+                <div v-if="paymentType === 'credit_card'" class="ml-8 mb-4">
+                  <v-text-field
+                    v-model="cardDetails.number"
+                    label="Card Number"
+                    outlined
+                    dense
+                    :rules="cardNumberRules"
+                    placeholder="1234 5678 9012 3456"
+                  ></v-text-field>
+
+                  <v-row>
+                    <v-col cols="6">
+                      <v-text-field
+                        v-model="cardDetails.expiry"
+                        label="Expiry Date"
+                        outlined
+                        dense
+                        :rules="expiryRules"
+                        placeholder="MM/YY"
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="6">
+                      <v-text-field
+                        v-model="cardDetails.cvv"
+                        label="CVV"
+                        outlined
+                        dense
+                        :rules="cvvRules"
+                        type="password"
+                        placeholder="123"
+                      ></v-text-field>
+                    </v-col>
+                  </v-row>
+                </div>
+
+                <v-radio
+                  label="Online Payment"
+                  value="online_payment"
+                  class="mb-2"
+                ></v-radio>
+
+                <div v-if="paymentType === 'online_payment'" class="ml-8 mb-4">
+                  <v-select
+                    v-model="onlinePayment.provider"
+                    :items="onlinePaymentOptions"
+                    label="Payment Provider"
+                    outlined
+                    dense
+                    :rules="providerRules"
+                  ></v-select>
+
+                  <v-text-field
+                    v-model="onlinePayment.username"
+                    label="Account Email/Username"
+                    outlined
+                    dense
+                    :rules="paymentAccountRules"
+                  ></v-text-field>
+                </div>
+
+                <v-radio
+                  label="Pay on Delivery"
+                  value="cash_on_delivery"
+                ></v-radio>
+              </v-radio-group>
+
+              <div class="d-flex justify-space-between mt-4">
+                <v-btn color="secondary" @click="step--">
+                  <v-icon left>mdi-arrow-left</v-icon>
+                  Back
+                </v-btn>
+
+                <v-btn
+                  color="success"
+                  @click="submitOrder"
+                  :loading="submitting"
+                  :disabled="submitting"
+                >
+                  <v-icon left>mdi-check</v-icon>
+                  Confirm & Place Order
+                </v-btn>
+              </div>
+            </v-form>
           </v-card>
         </v-stepper-window-item>
       </v-stepper-window>
     </v-stepper>
 
-    <v-btn color="error" class="mt-4" @click="goBackToCart">Back to Cart</v-btn>
+    <div class="text-center mt-6">
+      <v-btn
+        color="secondary"
+        @click="$router.push({ name: 'Cart' })"
+        variant="outlined"
+      >
+        <v-icon left>mdi-arrow-left</v-icon>
+        Back to Cart
+      </v-btn>
+    </div>
+
+    <v-snackbar
+      v-model="snackbar.show"
+      :color="snackbar.color"
+      timeout="3000"
+      top
+    >
+      {{ snackbar.message }}
+    </v-snackbar>
   </v-container>
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
   data() {
     return {
       step: 1,
+      loading: false,
+      submitting: false,
       customerInfo: {
         name: "",
         email: "",
         phone: "",
         shippingAddress: "",
       },
-      shippingMethod: "",
-      paymentType: "",
-      bank: "",
-      bankAccount: "",
-      bankAccountHolder: "",
-      onlinePaymentMethod: "",
-      onlinePaymentUsername: "",
-      cardNumber: "",
-      cardExpiration: "",
-      cardCVV: "",
-      shippingMethods: ["Standard", "Express", "Overnight"],
+      shippingMethod: null,
+      paymentType: null,
+      bankDetails: {
+        bank: "",
+        accountNumber: "",
+        accountName: "",
+      },
+      cardDetails: {
+        number: "",
+        expiry: "",
+        cvv: "",
+      },
+      onlinePayment: {
+        provider: "",
+        username: "",
+      },
+      shippingMethods: [
+        {
+          text: "Standard Shipping (3-5 business days)",
+          value: "standard",
+          cost: 0,
+        },
+        {
+          text: "Express Shipping (1-2 business days)",
+          value: "express",
+          cost: 5,
+        },
+        { text: "Overnight Shipping", value: "overnight", cost: 10 },
+      ],
       thaiBanks: [
         "Bangkok Bank",
         "Kasikorn Bank",
@@ -182,66 +323,212 @@ export default {
         "CIMB Thai Bank",
         "LH Bank",
       ],
-      onlinePaymentOptions: ["PayPal", "TrueMoney", "Apple Pay", "Stripe"],
+      onlinePaymentOptions: [
+        "PayPal",
+        "TrueMoney",
+        "Apple Pay",
+        "Stripe",
+        "GrabPay",
+        "Line Pay",
+      ],
+      snackbar: {
+        show: false,
+        message: "",
+        color: "error",
+      },
+      // Validation rules
+      nameRules: [
+        (v) => !!v || "Name is required",
+        (v) => (v && v.length >= 3) || "Name must be at least 3 characters",
+      ],
+      emailRules: [
+        (v) => !!v || "Email is required",
+        (v) => /.+@.+\..+/.test(v) || "Email must be valid",
+      ],
+      phoneRules: [
+        (v) => !!v || "Phone is required",
+        (v) => /^[0-9]{10,15}$/.test(v) || "Phone must be valid",
+      ],
+      addressRules: [
+        (v) => !!v || "Address is required",
+        (v) =>
+          (v && v.length >= 10) || "Address must be at least 10 characters",
+      ],
+      shippingRules: [(v) => !!v || "Shipping method is required"],
+      paymentTypeRules: [(v) => !!v || "Payment method is required"],
+      bankRules: [(v) => !!v || "Bank is required"],
+      accountNumberRules: [
+        (v) => !!v || "Account number is required",
+        (v) => /^[0-9]{10,15}$/.test(v) || "Account number must be valid",
+      ],
+      accountNameRules: [(v) => !!v || "Account name is required"],
+      cardNumberRules: [
+        (v) => !!v || "Card number is required",
+        (v) => /^[0-9]{13,19}$/.test(v) || "Card number must be valid",
+      ],
+      expiryRules: [
+        (v) => !!v || "Expiry date is required",
+        (v) => /^(0[1-9]|1[0-2])\/?([0-9]{2})$/.test(v) || "Format: MM/YY",
+      ],
+      cvvRules: [
+        (v) => !!v || "CVV is required",
+        (v) => /^[0-9]{3,4}$/.test(v) || "CVV must be 3-4 digits",
+      ],
+      providerRules: [(v) => !!v || "Provider is required"],
+      paymentAccountRules: [(v) => !!v || "Account is required"],
     };
   },
   methods: {
-    nextStep() {
-      if (this.step === 1 && this.validateCustomerInfo()) {
-        this.step++;
-      } else if (this.step === 2 && this.validateShippingMethod()) {
-        this.step++;
+    validateStep1() {
+      if (this.$refs.customerForm.validate()) {
+        this.loading = true;
+        setTimeout(() => {
+          this.step++;
+          this.loading = false;
+        }, 500);
+      } else {
+        this.showSnackbar(
+          "Please complete all customer information fields",
+          "error"
+        );
       }
     },
-    prevStep() {
-      if (this.step > 1) {
-        this.step--;
+    validateStep2() {
+      if (this.$refs.shippingForm.validate()) {
+        this.loading = true;
+        setTimeout(() => {
+          this.step++;
+          this.loading = false;
+        }, 500);
+      } else {
+        this.showSnackbar("Please select a shipping method", "error");
       }
     },
-    submitCheckout() {
-      console.log("Checkout Submitted", {
-        customerInfo: this.customerInfo,
-        shippingMethod: this.shippingMethod,
-        paymentType: this.paymentType,
-        bankDetails:
-          this.paymentType === "Bank Transfer"
-            ? {
-                bank: this.bank,
-                account: this.bankAccount,
-                holder: this.bankAccountHolder,
-              }
-            : null,
-        onlinePayment:
-          this.paymentType === "Online Payment"
-            ? {
-                method: this.onlinePaymentMethod,
-                username: this.onlinePaymentUsername,
-              }
-            : null,
-        cardDetails:
-          this.paymentType === "Credit/Debit Card"
-            ? {
-                number: this.cardNumber,
-                expiration: this.cardExpiration,
-                cvv: this.cardCVV,
-              }
-            : null,
-      });
+    async submitOrder() {
+      if (!this.$refs.paymentForm.validate()) {
+        this.showSnackbar("Please complete all required fields", "error");
+        return;
+      }
+
+      this.submitting = true;
+
+      try {
+        const orderData = {
+          username: this.$store.state.username,
+          customerInfo: this.customerInfo,
+          shippingMethod: this.shippingMethod,
+          paymentType: this.paymentType,
+          paymentDetails: this.getPaymentDetails(),
+          timestamp: new Date().toISOString(),
+        };
+
+        const response = await axios.post("/api/checkout/submit", orderData);
+
+        if (response.data && response.data.id) {
+          this.$router.push({
+            name: "Confirmation",
+            params: { orderId: response.data.id },
+          });
+        } else {
+          throw new Error("Invalid response from server");
+        }
+      } catch (error) {
+        console.error("Checkout error:", error);
+        let message = "Checkout failed. Please try again.";
+        if (error.response) {
+          if (error.response.data) {
+            message = error.response.data.message || error.response.data;
+          }
+          if (error.response.status === 401) {
+            message = "Please login to complete your order";
+          }
+        }
+        this.showSnackbar(message, "error");
+      } finally {
+        this.submitting = false;
+      }
     },
-    goBackToCart() {
-      this.$router.push("/cart");
+    getPaymentDetails() {
+      const details = {};
+      switch (this.paymentType) {
+        case "bank_transfer":
+          details.bank = this.bankDetails.bank;
+          details.accountNumber = this.bankDetails.accountNumber;
+          details.accountName = this.bankDetails.accountName;
+          break;
+        case "credit_card":
+          details.cardNumber = this.cardDetails.number;
+          details.expiry = this.cardDetails.expiry;
+          details.cardType = this.getCardType(this.cardDetails.number);
+          break;
+        case "online_payment":
+          details.provider = this.onlinePayment.provider;
+          details.username = this.onlinePayment.username;
+          break;
+        case "cash_on_delivery":
+          details.method = "Cash on Delivery";
+          break;
+      }
+      return details;
     },
-    validateCustomerInfo() {
-      return (
-        this.customerInfo.name &&
-        this.customerInfo.email &&
-        this.customerInfo.phone &&
-        this.customerInfo.shippingAddress
-      );
+    maskString(str, visibleChars) {
+      if (!str) return "";
+      const length = str.length;
+      if (length <= visibleChars) return str;
+      return "*".repeat(length - visibleChars) + str.slice(-visibleChars);
     },
-    validateShippingMethod() {
-      return this.shippingMethod;
+    getCardType(number) {
+      if (/^4/.test(number)) return "Visa";
+      if (/^5[1-5]/.test(number)) return "Mastercard";
+      if (/^3[47]/.test(number)) return "American Express";
+      return "Unknown";
+    },
+    showSnackbar(message, color = "error") {
+      this.snackbar.message = message;
+      this.snackbar.color = color;
+      this.snackbar.show = true;
+    },
+  },
+  computed: {
+    cartTotal() {
+      return this.$store.getters.cartTotal;
+    },
+    shippingCost() {
+      return this.shippingMethod?.cost || 0;
+    },
+    grandTotal() {
+      return this.cartTotal + this.shippingCost;
     },
   },
 };
 </script>
+
+<style scoped>
+.v-stepper {
+  background: transparent !important;
+}
+
+.v-stepper-header {
+  box-shadow: none;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 20px;
+}
+
+.v-stepper-item {
+  flex-direction: column;
+}
+
+.v-stepper-item__title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.v-stepper-window {
+  background: transparent;
+}
+
+.v-card {
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+</style>
