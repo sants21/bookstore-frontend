@@ -14,38 +14,38 @@
           <v-simple-table>
             <template v-slot:default>
               <thead>
-              <tr>
-                <th>Product</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Subtotal</th>
-              </tr>
+                <tr>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Quantity</th>
+                  <th>Subtotal</th>
+                </tr>
               </thead>
               <tbody>
-              <tr v-for="item in order.items" :key="item.id">
-                <td>
-                  <div class="d-flex align-center">
-                    <v-img
+                <tr v-for="item in order.items" :key="item.id">
+                  <td>
+                    <div class="d-flex align-center">
+                      <v-img
                         :src="
                           item.book.image || 'https://via.placeholder.com/80'
                         "
                         max-width="80"
                         class="mr-4"
-                    ></v-img>
-                    <div>
-                      <div class="font-weight-bold">
-                        {{ item.book.title }}
+                      ></v-img>
+                      <div>
+                        <div class="font-weight-bold">
+                          {{ item.book.title }}
+                        </div>
+                        <div class="text-caption">{{ item.book.author }}</div>
                       </div>
-                      <div class="text-caption">{{ item.book.author }}</div>
                     </div>
-                  </div>
-                </td>
-                <td>${{ item.priceAtPurchase.toFixed(2) }}</td>
-                <td>{{ item.quantity }}</td>
-                <td>
-                  ${{ (item.priceAtPurchase * item.quantity).toFixed(2) }}
-                </td>
-              </tr>
+                  </td>
+                  <td>${{ item.priceAtPurchase.toFixed(2) }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>
+                    ${{ (item.priceAtPurchase * item.quantity).toFixed(2) }}
+                  </td>
+                </tr>
               </tbody>
             </template>
           </v-simple-table>
@@ -145,8 +145,8 @@ export default {
           try {
             // Try to fix common formatting issues
             const fixedString = this.order.paymentDetails
-                .replace(/=/g, ":")
-                .replace(/'/g, '"');
+              .replace(/=/g, ":")
+              .replace(/'/g, '"');
             this.paymentDetails = JSON.parse(fixedString);
           } catch (e2) {
             this.paymentDetails = this.order.paymentDetails;
@@ -157,7 +157,7 @@ export default {
       console.error("Error fetching order:", error);
       this.showError = true;
       this.errorMessage =
-          "Failed to load order details. Please try again later.";
+        "Failed to load order details. Please try again later.";
     }
   },
 };
