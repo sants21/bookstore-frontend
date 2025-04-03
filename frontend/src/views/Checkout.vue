@@ -78,23 +78,23 @@
             <h2 class="mb-4">Shipping Method</h2>
             <v-form ref="shippingForm">
               <v-select
-                v-model="shippingMethod"
-                :items="shippingMethods"
+                v-model="selectedShippingMethod"
+                :items="shippingOptions"
                 label="Select Shipping Method"
                 outlined
                 dense
                 :rules="shippingRules"
-                item-text="name"
-                item-value="value"
-                return-object
               ></v-select>
+
+              <div v-if="selectedShippingMethod" class="text-right mt-2">
+                <strong>Shipping Cost: ${{ shippingCost }}</strong>
+              </div>
 
               <div class="d-flex justify-space-between mt-4">
                 <v-btn color="secondary" @click="step--">
                   <v-icon left>mdi-arrow-left</v-icon>
                   Back
                 </v-btn>
-
                 <v-btn
                   color="primary"
                   @click="validateStep2"
@@ -282,7 +282,12 @@ export default {
         phone: "",
         shippingAddress: "",
       },
-      shippingMethod: null,
+      selectedShippingMethod: null,
+      shippingOptions: [
+        "Standard Shipping (3-5 business days) - $0",
+        "Express Shipping (1-2 business days) - $5",
+        "Overnight Shipping - $10",
+      ],
       paymentType: null,
       bankDetails: {
         bank: "",
@@ -298,19 +303,6 @@ export default {
         provider: "",
         username: "",
       },
-      shippingMethods: [
-        {
-          text: "Standard Shipping (3-5 business days)",
-          value: "standard",
-          cost: 0,
-        },
-        {
-          text: "Express Shipping (1-2 business days)",
-          value: "express",
-          cost: 5,
-        },
-        { text: "Overnight Shipping", value: "overnight", cost: 10 },
-      ],
       thaiBanks: [
         "Bangkok Bank",
         "Kasikorn Bank",
@@ -378,6 +370,21 @@ export default {
       paymentAccountRules: [(v) => !!v || "Account is required"],
     };
   },
+  computed: {
+    cartTotal() {
+      return this.$store.getters.cartTotal;
+    },
+    shippingCost() {
+      if (!this.selectedShippingMethod) return 0;
+      if (this.selectedShippingMethod.includes("$0")) return 0;
+      if (this.selectedShippingMethod.includes("$5")) return 5;
+      if (this.selectedShippingMethod.includes("$10")) return 10;
+      return 0;
+    },
+    grandTotal() {
+      return this.cartTotal + this.shippingCost;
+    },
+  },
   methods: {
     validateStep1() {
       if (this.$refs.customerForm.validate()) {
@@ -416,7 +423,8 @@ export default {
         const orderData = {
           username: this.$store.state.username,
           customerInfo: this.customerInfo,
-          shippingMethod: this.shippingMethod,
+          shippingMethod: this.selectedShippingMethod,
+          shippingCost: this.shippingCost,
           paymentType: this.paymentType,
           paymentDetails: this.getPaymentDetails(),
           timestamp: new Date().toISOString(),
@@ -426,7 +434,7 @@ export default {
 
         if (response.data && response.data.id) {
           this.$router.push({
-            name: "Confirmation",
+            name: "TYMessage",
             params: { orderId: response.data.id },
           });
         } else {
@@ -471,12 +479,6 @@ export default {
       }
       return details;
     },
-    maskString(str, visibleChars) {
-      if (!str) return "";
-      const length = str.length;
-      if (length <= visibleChars) return str;
-      return "*".repeat(length - visibleChars) + str.slice(-visibleChars);
-    },
     getCardType(number) {
       if (/^4/.test(number)) return "Visa";
       if (/^5[1-5]/.test(number)) return "Mastercard";
@@ -487,17 +489,6 @@ export default {
       this.snackbar.message = message;
       this.snackbar.color = color;
       this.snackbar.show = true;
-    },
-  },
-  computed: {
-    cartTotal() {
-      return this.$store.getters.cartTotal;
-    },
-    shippingCost() {
-      return this.shippingMethod?.cost || 0;
-    },
-    grandTotal() {
-      return this.cartTotal + this.shippingCost;
     },
   },
 };
