@@ -1,51 +1,171 @@
 <template>
-  <v-container>
-    <h1 class="text-center mb-6">My Order History</h1>
+  <v-app>
+    <!-- Global Navbar -->
+    <NavBar />
 
-    <v-data-table
-      v-if="orders.length"
-      :headers="headers"
-      :items="orders"
-      item-value="id"
-      class="elevation-2"
-    >
-      <template #top>
-        <v-toolbar flat>
-          <v-toolbar-title>Your Completed Orders</v-toolbar-title>
-        </v-toolbar>
-      </template>
+    <v-main>
+      <v-container>
+        <h1 class="text-center mb-6">My Order History</h1>
 
-      <template #item="{ item }">
-        <tr>
-          <td>{{ item.id }}</td>
-          <td>{{ formatDate(item.order_date) }}</td>
-          <td>{{ item.customer_name }}</td>
-          <td>{{ item.customer_email }}</td>
-          <td>{{ parseShippingMethod(item.shipping_method) }}</td>
-        </tr>
-      </template>
-    </v-data-table>
+        <template v-if="loading">
+          <v-progress-circular
+            indeterminate
+            color="primary"
+            class="d-flex mx-auto"
+          ></v-progress-circular>
+        </template>
+        <template v-else>
+          <v-data-table
+            v-if="orders.length > 0"
+            :headers="headers"
+            :items="orders"
+            item-value="id"
+            class="elevation-2"
+          >
+            <!-- Your existing data-table content -->
+            <template #top>
+              <v-toolbar flat>
+                <v-toolbar-title>Your Orders</v-toolbar-title>
+                <v-spacer></v-spacer>
+                <v-chip class="ma-2" color="primary">
+                  Total Orders: {{ orders.length }}
+                </v-chip>
+              </v-toolbar>
+            </template>
 
-    <v-alert v-else type="info" class="mt-4">
-      You have no completed orders yet.
-    </v-alert>
-  </v-container>
+            <template #item="{ item }">
+              <tr>
+                <td>{{ item.id }}</td>
+                <td>{{ formatDate(item.orderDate) }}</td>
+                <td>
+                  <v-chip :color="getStatusColor(item.status)" small>
+                    {{ item.status }}
+                  </v-chip>
+                </td>
+                <td>${{ item.totalAmount.toFixed(2) }}</td>
+                <td>
+                  <v-btn
+                    @click="toggleDetails(item)"
+                    color="primary"
+                    size="small"
+                  >
+                    {{ expandedOrders.includes(item.id) ? "Hide" : "View" }}
+                  </v-btn>
+                </td>
+              </tr>
+
+              <tr v-if="expandedOrders.includes(item.id)">
+                <td colspan="5">
+                  <v-card class="ma-2 pa-4">
+                    <div class="details-grid">
+                      <!-- Customer Info -->
+                      <div>
+                        <h3>Customer Details</h3>
+                        <p><strong>Name:</strong> {{ item.customerName }}</p>
+                        <p><strong>Email:</strong> {{ item.customerEmail }}</p>
+                        <p><strong>Phone:</strong> {{ item.customerPhone }}</p>
+                      </div>
+
+                      <!-- Shipping Info -->
+                      <div>
+                        <h3>Shipping</h3>
+                        <p>
+                          <strong>Address:</strong> {{ item.shippingAddress }}
+                        </p>
+                        <p>
+                          <strong>Method:</strong>
+                          {{ parsedShippingMethod(item).text }}
+                        </p>
+                        <p>
+                          <strong>Cost:</strong> ${{
+                            parsedShippingMethod(item).cost.toFixed(2)
+                          }}
+                        </p>
+                      </div>
+
+                      <!-- Payment Info -->
+                      <div>
+                        <h3>Payment</h3>
+                        <p><strong>Type:</strong> {{ item.paymentType }}</p>
+                        <p v-if="parsedPaymentDetails(item)">
+                          <strong>Details:</strong>
+                          {{ formatPaymentDetails(parsedPaymentDetails(item)) }}
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <v-divider class="my-4"></v-divider>
+                    <h3>Items ({{ item.items.length }})</h3>
+                    <v-list density="compact">
+                      <v-list-item
+                        v-for="(orderItem, index) in item.items"
+                        :key="index"
+                        class="item-row"
+                      >
+                        <template #prepend>
+                          <v-img
+                            :src="orderItem.book.imageUrl"
+                            width="60"
+                            height="90"
+                            class="me-4"
+                            cover
+                          ></v-img>
+                        </template>
+
+                        <v-list-item-title>
+                          {{ orderItem.book.title }}
+                          <span class="text-caption"
+                            >(x{{ orderItem.quantity }})</span
+                          >
+                        </v-list-item-title>
+                        <v-list-item-subtitle>
+                          {{ orderItem.book.author }}
+                        </v-list-item-subtitle>
+                        <template #append>
+                          <span class="text-body-2">
+                            ${{
+                              (
+                                orderItem.priceAtPurchase * orderItem.quantity
+                              ).toFixed(2)
+                            }}
+                          </span>
+                        </template>
+                      </v-list-item>
+                    </v-list>
+                  </v-card>
+                </td>
+              </tr>
+            </template>
+          </v-data-table>
+
+          <v-alert v-else type="info" class="mt-4">
+            You have no orders yet.
+          </v-alert>
+        </template>
+      </v-container>
+    </v-main>
+  </v-app>
 </template>
 
 <script>
 import axios from "axios";
 import { mapState } from "vuex";
+import NavBar from "../components/NavBar.vue";
 
 export default {
+  components: { NavBar },
   data() {
     return {
       orders: [],
+      loading: false,
+      expandedOrders: [],
       headers: [
         { title: "Order ID", key: "id" },
-        { title: "Order Date", key: "order_date" },
-        { title: "Customer Name", key: "customer_name" },
-        { title: "Customer Email", key: "customer_email" },
-        { title: "Shipping Method", key: "shipping_method" },
+        { title: "Order Date", key: "orderDate" },
+        { title: "Status", key: "status" },
+        { title: "Total Amount", key: "totalAmount" },
+        { title: "Actions", key: "actions" },
       ],
     };
   },
@@ -54,27 +174,78 @@ export default {
   },
   methods: {
     async fetchOrders() {
+      this.loading = true;
       try {
         const response = await axios.get(
-          `/user-orders?username=${this.username}`
+          `/api/checkout/user-orders?username=${this.username}`
         );
-        this.orders = response.data.filter(
-          (order) => order.status === "COMPLETED"
-        );
+        this.orders = response.data.map((order) => ({
+          ...order,
+          // Parse JSON fields if they're strings
+          shippingMethod:
+            typeof order.shippingMethod === "string"
+              ? JSON.parse(order.shippingMethod)
+              : order.shippingMethod,
+          paymentDetails:
+            typeof order.paymentDetails === "string"
+              ? JSON.parse(order.paymentDetails)
+              : order.paymentDetails,
+        }));
       } catch (error) {
         console.error("Error fetching orders:", error);
+      } finally {
+        this.loading = false;
       }
     },
-    formatDate(date) {
-      return new Date(date).toLocaleDateString();
+    toggleDetails(order) {
+      const index = this.expandedOrders.indexOf(order.id);
+      index === -1
+        ? this.expandedOrders.push(order.id)
+        : this.expandedOrders.splice(index, 1);
     },
-    parseShippingMethod(shippingMethod) {
-      try {
-        const parsed = JSON.parse(shippingMethod);
-        return parsed.text || "Unknown";
-      } catch (e) {
-        return shippingMethod || "Unknown";
+    formatDate(dateString) {
+      if (!dateString) return "N/A";
+      const options = {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      };
+      return new Date(dateString).toLocaleDateString(undefined, options);
+    },
+    getStatusColor(status) {
+      switch (status) {
+        case "COMPLETED":
+          return "success";
+        case "PENDING":
+          return "warning";
+        case "CANCELLED":
+          return "error";
+        case "SHIPPED":
+          return "info";
+        default:
+          return "grey";
       }
+    },
+    parsedShippingMethod(order) {
+      if (!order.shippingMethod) return { text: "Unknown", cost: 0 };
+      return typeof order.shippingMethod === "string"
+        ? JSON.parse(order.shippingMethod)
+        : order.shippingMethod;
+    },
+    parsedPaymentDetails(order) {
+      if (!order.paymentDetails) return null;
+      return typeof order.paymentDetails === "string"
+        ? JSON.parse(order.paymentDetails)
+        : order.paymentDetails;
+    },
+    formatPaymentDetails(paymentDetails) {
+      if (!paymentDetails) return "N/A";
+      if (paymentDetails.cardNumber) {
+        return `**** **** **** ${paymentDetails.cardNumber.slice(-4)}`;
+      }
+      return paymentDetails.method || "N/A";
     },
   },
   mounted() {
@@ -82,3 +253,14 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+.item-row {
+  border-bottom: 1px solid #eee;
+}
+</style>
