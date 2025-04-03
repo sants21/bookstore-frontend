@@ -8,7 +8,6 @@
     <!-- ✅ Navigation Links -->
     <v-spacer />
     <v-btn v-if="!isLoggedIn" to="/login" text>Login</v-btn>
-    <v-btn to="/about" text>About</v-btn>
 
     <v-btn v-if="isLoggedIn" to="/profile" text>Profile</v-btn>
     <v-btn v-if="isAdmin" to="/admin/dashboard" text>Admin Dashboard</v-btn>
