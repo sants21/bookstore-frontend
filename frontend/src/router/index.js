@@ -89,32 +89,31 @@ const router = createRouter({
 
 // Setup beforeEach hoook
 router.beforeEach(async (to, from, next) => {
-  // get login state using whomai and axios
   let response = await axios.get("/api/whoami");
-  // response.data is our payload
-  // vuex store dispatch is asynchronous so we need to await it
   await store.dispatch("setLoggedInUser", response.data);
+
   let isLoggedIn = store.state.isLoggedIn;
   let isAdmin = store.state.isAdmin;
 
-  // make sure if user is logged, user will not be able to see login page
-  if (to.name === "Login" && isLoggedIn) {
-    if (isAdmin) {
-      next({ name: "AdminDashboard" }); // Redirect admin to dashboard
-    } else {
-      next({ name: "Home" }); // Redirect regular user to home
-    }
-    return;
-  }
-  if (to.meta.requiresAdmin && !isAdmin) {
-    next({ name: "Login" }); // Admin only route, so regular users are redirected to login
-    return;
-  }
-  if (to.name !== "Login" && to.name !== "Signup" && !isLoggedIn) {
-    next({ name: "Login" });
-  } else {
+  // Don't require login for the homepage or other public routes
+  if (to.name === "Home" || to.name === "Login" || to.name === "Signup") {
     next();
+    return;
   }
+
+  // If the route requires authentication, check login state
+  if (to.meta.requiresAuth && !isLoggedIn) {
+    next({ name: "Login" }); // Redirect to login if not logged in
+    return;
+  }
+
+  // Admin-only routes check
+  if (to.meta.requiresAdmin && !isAdmin) {
+    next({ name: "Login" }); // Admin-only route
+    return;
+  }
+
+  next();
 });
 
 export default router;
