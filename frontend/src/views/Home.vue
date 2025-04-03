@@ -4,26 +4,9 @@
       <NavBar />
     </nav>
     <v-container>
-      <!--      <h1 class="text-center mb-6 text-h4 font-weight-bold">-->
-      <!--        Welcome to Our Book Store-->
-      <!--      </h1>-->
-
-      <!--Sliding Banner  -->
-      <v-carousel
-        cycle
-        height="400"
-        hide-delimiters
-        show-arrows-on-hover
-        class="mb-6"
-        interval="6000"
-      >
-        <v-carousel-item
-          v-for="(banner, i) in banners"
-          :key="i"
-          :src="banner.image"
-          cover
-        ></v-carousel-item>
-      </v-carousel>
+      <h1 class="text-center mb-6 text-h4 font-weight-bold">
+        Welcome to Our Book Store
+      </h1>
 
       <!-- Search Bar -->
       <v-text-field
@@ -236,6 +219,14 @@
         </v-card>
       </v-dialog>
     </v-container>
+    <!-- Simple Pagination Controls -->
+    <div class="text-center mt-4" v-if="totalPages > 1">
+      <v-pagination
+        v-model="currentPage"
+        :length="totalPages"
+        :total-visible="7"
+      ></v-pagination>
+    </div>
     <v-footer class="text-center d-flex flex-column ga-2 py-4" color="primary">
       <div class="d-flex ga-3">
         <v-btn
@@ -286,10 +277,6 @@ export default {
       minPrice: 0,
       maxPrice: 100,
       availableGenres: [],
-      banners: [
-        { image: require("@/assets/banner1.png") },
-        { image: require("@/assets/banner2.png") },
-      ],
     };
   },
   computed: {
@@ -415,10 +402,6 @@ export default {
     this.fetchBooks();
   },
 };
-</script>
-
-<script setup>
-const icons = ["mdi-facebook", "mdi-twitter", "mdi-instagram"];
 </script>
 
 <style scoped>
