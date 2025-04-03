@@ -5,7 +5,6 @@
       <v-container class="admin-dashboard">
         <!-- Header Section -->
         <div class="dashboard-header">
-          <h1 class="dashboard-title">Admin Dashboard</h1>
           <v-alert v-if="message" :type="messageType" dismissible class="mb-4">
             {{ message }}
           </v-alert>

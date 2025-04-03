@@ -14,7 +14,6 @@
       <v-icon left>mdi-arrow-left</v-icon>
       Back to Dashboard
     </v-btn>
-    <h1 class="text-center mb-6">All Orders (Admin View)</h1>
 
     <v-progress-circular
       v-if="loading"

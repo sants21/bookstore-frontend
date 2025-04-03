@@ -1,77 +1,89 @@
 <template>
-  <v-container class="d-flex align-center justify-center fill-height">
-    <v-card class="pa-6 rounded-lg elevation-6" width="400">
-      <v-card-title class="text-center text-h5 font-weight-bold">
-        Login
-      </v-card-title>
+  <v-app>
+    <!-- Global Navbar -->
+    <NavBar />
 
-      <v-divider class="mb-4"></v-divider>
+    <!-- Main Content -->
+    <v-main>
+      <v-container class="d-flex align-center justify-center fill-height">
+        <v-card class="pa-6 rounded-lg elevation-6" width="400">
+          <v-card-title class="text-center text-h5 font-weight-bold">
+            Login
+          </v-card-title>
 
-      <v-form ref="form" @submit.prevent="submit">
-        <v-text-field
-          v-model="username"
-          :rules="usernameRules"
-          label="Username"
-          variant="outlined"
-          density="comfortable"
-          prepend-inner-icon="mdi-account"
-          required
-        ></v-text-field>
+          <v-divider class="mb-4"></v-divider>
 
-        <v-text-field
-          type="password"
-          v-model="password"
-          :rules="passwordRules"
-          label="Password"
-          variant="outlined"
-          density="comfortable"
-          prepend-inner-icon="mdi-lock"
-          required
-        ></v-text-field>
+          <v-form ref="form" @submit.prevent="submit">
+            <v-text-field
+              v-model="username"
+              :rules="usernameRules"
+              label="Username"
+              variant="outlined"
+              density="comfortable"
+              prepend-inner-icon="mdi-account"
+              required
+            ></v-text-field>
 
-        <v-btn color="success" block class="mt-4" type="submit"> Login </v-btn>
+            <v-text-field
+              type="password"
+              v-model="password"
+              :rules="passwordRules"
+              label="Password"
+              variant="outlined"
+              density="comfortable"
+              prepend-inner-icon="mdi-lock"
+              required
+            ></v-text-field>
 
-        <v-btn color="error" block class="mt-2" @click="reset"> Reset </v-btn>
+            <v-btn color="success" block class="mt-4" type="submit">
+              Login
+            </v-btn>
 
-        <v-divider class="my-4"></v-divider>
+            <v-btn color="error" block class="mt-2" @click="reset">
+              Reset
+            </v-btn>
 
-        <v-btn
-          color="primary"
-          block
-          variant="tonal"
-          @click="() => router.push({ name: 'Signup' })"
+            <v-divider class="my-4"></v-divider>
+
+            <v-btn
+              color="primary"
+              block
+              variant="tonal"
+              @click="() => router.push({ name: 'Signup' })"
+            >
+              Register
+            </v-btn>
+          </v-form>
+        </v-card>
+
+        <!-- Snackbar Notification -->
+        <v-snackbar
+          v-model="snackbar"
+          :timeout="3000"
+          location="bottom right"
+          min-width="300"
+          elevation="24"
+          rounded="pill"
         >
-          Register
-        </v-btn>
-      </v-form>
-    </v-card>
-
-    <!-- Snackbar Notification -->
-    <v-snackbar
-      v-model="snackbar"
-      :timeout="3000"
-      location="bottom right"
-      min-width="300"
-      elevation="24"
-      rounded="pill"
-    >
-      <div class="d-flex align-center">
-        <v-icon color="success" class="mr-2">mdi-check-circle</v-icon>
-        {{ snackbarMessage }}
-      </div>
-      <template v-slot:actions>
-        <v-btn
-          icon
-          variant="text"
-          color="white"
-          @click="snackbar = false"
-          size="small"
-        >
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-      </template>
-    </v-snackbar>
-  </v-container>
+          <div class="d-flex align-center">
+            <v-icon color="success" class="mr-2">mdi-check-circle</v-icon>
+            {{ snackbarMessage }}
+          </div>
+          <template v-slot:actions>
+            <v-btn
+              icon
+              variant="text"
+              color="white"
+              @click="snackbar = false"
+              size="small"
+            >
+              <v-icon>mdi-close</v-icon>
+            </v-btn>
+          </template>
+        </v-snackbar>
+      </v-container>
+    </v-main>
+  </v-app>
 </template>
 
 <script setup>
@@ -79,6 +91,7 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import axios from "axios";
 import { useStore } from "vuex";
+import NavBar from "../components/NavBar.vue";
 
 const form = ref();
 const username = ref("");
