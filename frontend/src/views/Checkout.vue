@@ -63,6 +63,7 @@
                   color="primary"
                   @click="validateStep1"
                   :loading="loading"
+                  :disabled="!isStep1Valid"
                 >
                   Continue to Shipping
                   <v-icon right>mdi-arrow-right</v-icon>
@@ -99,6 +100,7 @@
                   color="primary"
                   @click="validateStep2"
                   :loading="loading"
+                  :disabled="!isStep2Valid"
                 >
                   Continue to Payment
                   <v-icon right>mdi-arrow-right</v-icon>
@@ -233,7 +235,7 @@
                   color="success"
                   @click="submitOrder"
                   :loading="submitting"
-                  :disabled="submitting"
+                  :disabled="submitting || !isPaymentValid"
                 >
                   <v-icon left>mdi-check</v-icon>
                   Confirm & Place Order
@@ -374,6 +376,50 @@ export default {
     };
   },
   computed: {
+    isStep1Valid() {
+      return (
+        this.customerInfo.name &&
+        this.customerInfo.name.length >= 3 &&
+        /.+@.+\..+/.test(this.customerInfo.email) &&
+        /^[0-9]{10,15}$/.test(this.customerInfo.phone) &&
+        this.customerInfo.shippingAddress &&
+        this.customerInfo.shippingAddress.length >= 10
+      );
+    },
+    isStep2Valid() {
+      return !!this.selectedShippingMethod;
+    },
+    isPaymentValid() {
+      if (!this.paymentType) return false;
+
+      if (this.paymentType === "cash_on_delivery") return true;
+
+      if (this.paymentType === "bank_transfer") {
+        return (
+          this.bankDetails.bank &&
+          this.bankDetails.accountNumber &&
+          this.bankDetails.accountName &&
+          /^[0-9]{10,15}$/.test(this.bankDetails.accountNumber)
+        );
+      }
+
+      if (this.paymentType === "credit_card") {
+        return (
+          this.cardDetails.number &&
+          this.cardDetails.expiry &&
+          this.cardDetails.cvv &&
+          /^[0-9]{13,19}$/.test(this.cardDetails.number) &&
+          /^(0[1-9]|1[0-2])\/?([0-9]{2})$/.test(this.cardDetails.expiry) &&
+          /^[0-9]{3,4}$/.test(this.cardDetails.cvv)
+        );
+      }
+
+      if (this.paymentType === "online_payment") {
+        return this.onlinePayment.provider && this.onlinePayment.username;
+      }
+
+      return false;
+    },
     cartTotal() {
       return this.$store.getters.cartTotal;
     },
