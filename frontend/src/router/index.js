@@ -80,6 +80,13 @@ const routes = [
       import(/* webpackChunkName: "cart" */ "../views/MyOrders.vue"),
     meta: { requiresAuth: true },
   },
+  {
+    path: "/TYMessage",
+    name: "TYMessage",
+    component: () => import("../views/TYMessage.vue"),
+    meta: { requiresAuth: true },
+    props: true,
+  },
 ];
 
 const router = createRouter({
