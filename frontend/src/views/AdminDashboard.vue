@@ -1,75 +1,95 @@
 <template>
-  <nav class="navbar">
+  <v-app>
     <NavBar />
-  </nav>
-  <v-container>
-    <div class="admin">
-      <h1 class="title">Admin Dashboard</h1>
+    <v-main>
+      <v-container class="admin-dashboard">
+        <!-- Header Section -->
+        <div class="dashboard-header">
+          <h1 class="dashboard-title">Admin Dashboard</h1>
+          <v-alert v-if="message" :type="messageType" dismissible class="mb-4">
+            {{ message }}
+          </v-alert>
+        </div>
 
-      <!-- Display Success or Error Message -->
-      <v-alert v-if="message" :type="messageType" dismissible>{{
-        message
-      }}</v-alert>
+        <!-- Action Bar -->
+        <v-card class="action-bar mb-6" elevation="2">
+          <v-card-text class="d-flex align-center">
+            <v-text-field
+              v-model="searchQuery"
+              label="Search books..."
+              prepend-inner-icon="mdi-magnify"
+              outlined
+              dense
+              hide-details
+              class="search-bar"
+              @input="searchBooks"
+            />
 
-      <!-- Search Book -->
-      <v-text-field
-        v-model="searchQuery"
-        label="Search for books by title"
-        @input="searchBooks"
-        outlined
-        dense
-        class="search-bar"
-      />
-
-      <!-- Add New Book Button -->
-      <v-btn @click="goToAddBook" color="primary" class="add-book-btn"
-        >Add New Book</v-btn
-      >
-
-      <!-- View Orders Button -->
-      <v-btn @click="goToViewOrders" color="primary" class="view-orders-btn"
-        >View Orders</v-btn
-      >
-
-      <!-- Book List -->
-      <v-data-table
-        :headers="headers"
-        :items="books"
-        item-value="id"
-        class="book-table"
-        dense
-      >
-        <template v-slot:item="{ item }">
-          <tr>
-            <td>{{ item.title }}</td>
-            <td>{{ item.author }}</td>
-            <td>${{ item.price }}</td>
-            <td>{{ item.genre }}</td>
-            <td>{{ item.description }}</td>
-            <td>
-              <v-btn @click="deleteBook(item.id)" color="red" size="small"
-                >Delete</v-btn
+            <div class="action-buttons ml-4">
+              <v-btn
+                @click="goToAddBook"
+                color="primary"
+                class="mr-3"
+                depressed
               >
-            </td>
-          </tr>
-        </template>
-      </v-data-table>
+                <v-icon left>mdi-plus</v-icon>
+                Add Book
+              </v-btn>
 
-      <!-- Back & Logout Buttons -->
-      <v-row class="button-row">
-        <v-col cols="6">
-          <v-btn @click="goBack" color="grey" class="back-btn" block
-            >Back to Home</v-btn
+              <v-btn @click="goToViewOrders" color="secondary" depressed>
+                <v-icon left>mdi-clipboard-list</v-icon>
+                View Orders
+              </v-btn>
+            </div>
+          </v-card-text>
+        </v-card>
+
+        <!-- Books Table -->
+        <v-card elevation="2" class="mb-6">
+          <v-data-table
+            :headers="headers"
+            :items="books"
+            :items-per-page="10"
+            class="book-table"
           >
-        </v-col>
-        <v-col cols="6">
-          <v-btn @click="logout" color="red" class="logout-btn" block
-            >Logout</v-btn
-          >
-        </v-col>
-      </v-row>
-    </div>
-  </v-container>
+            <!-- Corrected Price Column -->
+            <template v-slot:[`item.price`]="{ item }">
+              ${{ item.price.toFixed(2) }}
+            </template>
+
+            <!-- Corrected Actions Column -->
+            <template v-slot:[`item.actions`]="{ item }">
+              <v-btn
+                @click.stop="deleteBook(item.id)"
+                color="error"
+                small
+                depressed
+              >
+                <v-icon small>mdi-delete</v-icon>
+                Delete
+              </v-btn>
+            </template>
+          </v-data-table>
+        </v-card>
+
+        <!-- Footer Buttons -->
+        <v-row class="footer-buttons">
+          <v-col cols="6" class="pr-2">
+            <v-btn @click="goBack" color="grey lighten-2" block large depressed>
+              <v-icon left>mdi-arrow-left</v-icon>
+              Back to Home
+            </v-btn>
+          </v-col>
+          <v-col cols="6" class="pl-2">
+            <v-btn @click="logout" color="red lighten-2" block large depressed>
+              <v-icon left>mdi-logout</v-icon>
+              Logout
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-container>
+    </v-main>
+  </v-app>
 </template>
 
 <script>
@@ -162,12 +182,59 @@ export default {
 </script>
 
 <style scoped>
-.add-book-btn {
-  margin-bottom: 20px;
-  display: block;
+.admin-dashboard {
+  max-width: 1200px;
+  padding-top: 24px;
 }
 
-.button-row {
-  margin-top: 20px;
+.dashboard-header {
+  margin-bottom: 24px;
+}
+
+.dashboard-title {
+  font-size: 2rem;
+  font-weight: 500;
+  color: #3f51b5;
+  margin-bottom: 16px;
+}
+
+.action-bar {
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.search-bar {
+  max-width: 400px;
+  flex-grow: 1;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.book-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.footer-buttons {
+  margin-top: 24px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 960px) {
+  .action-bar v-card-text {
+    flex-direction: column;
+  }
+
+  .action-buttons {
+    margin-top: 16px;
+    width: 100%;
+  }
+
+  .search-bar {
+    max-width: 100%;
+  }
 }
 </style>
