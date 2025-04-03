@@ -169,11 +169,8 @@ export default {
         const response = await axios.get("/api/checkout/all-orders");
         this.orders = response.data.map((order) => ({
           ...order,
-          // Parse JSON fields if they're strings
-          shippingMethod:
-            typeof order.shippingMethod === "string"
-              ? JSON.parse(order.shippingMethod)
-              : order.shippingMethod,
+          // Keep shippingMethod as-is, parsing handled in parsedShippingMethod
+          shippingMethod: order.shippingMethod,
           paymentDetails:
             typeof order.paymentDetails === "string"
               ? JSON.parse(order.paymentDetails)
@@ -207,9 +204,40 @@ export default {
     },
     parsedShippingMethod(order) {
       if (!order.shippingMethod) return { text: "Unknown", cost: 0 };
-      return typeof order.shippingMethod === "string"
-        ? JSON.parse(order.shippingMethod)
-        : order.shippingMethod;
+
+      // Handle both formats:
+      // 1. Original format (JSON object with text/value/cost)
+      // 2. New format (plain text string with cost)
+      if (typeof order.shippingMethod === "string") {
+        try {
+          // First try to parse as JSON (original format)
+          const parsed = JSON.parse(order.shippingMethod);
+          if (parsed && typeof parsed === "object") {
+            return {
+              text:
+                parsed.text || parsed.displayText || parsed.name || "Unknown",
+              cost: parsed.cost || 0,
+            };
+          }
+        } catch (e) {
+          // If not JSON, handle as plain text (new format)
+          const costMatch = order.shippingMethod.match(/\$(\d+(\.\d+)?)/);
+          const cost = costMatch ? parseFloat(costMatch[1]) : 0;
+          return {
+            text: order.shippingMethod,
+            cost: cost,
+          };
+        }
+      }
+      // If it's already an object (direct from API)
+      return {
+        text:
+          order.shippingMethod.text ||
+          order.shippingMethod.displayText ||
+          order.shippingMethod.name ||
+          "Unknown",
+        cost: order.shippingMethod.cost || 0,
+      };
     },
     parsedPaymentDetails(order) {
       if (!order.paymentDetails) return null;
@@ -222,7 +250,10 @@ export default {
       if (paymentDetails.cardNumber) {
         return `**** **** **** ${paymentDetails.cardNumber.slice(-4)}`;
       }
-      return paymentDetails.method || "N/A";
+      if (paymentDetails.bank) {
+        return `${paymentDetails.bank} (${paymentDetails.accountName})`;
+      }
+      return paymentDetails.method || JSON.stringify(paymentDetails);
     },
     formatDate(dateString) {
       if (!dateString) return "N/A";
