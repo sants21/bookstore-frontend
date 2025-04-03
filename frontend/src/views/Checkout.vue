@@ -270,10 +270,10 @@
 
 <script>
 import axios from "axios";
-import {Footer } from "@/components/Footer.vue";
+import Footer from "../components/Footer.vue";
 
 export default {
-  components: {Footer,},
+  components: { Footer },
   data() {
     return {
       step: 1,

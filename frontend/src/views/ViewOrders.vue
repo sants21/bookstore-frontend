@@ -4,6 +4,7 @@
       <nav class="navbar">
         <NavBar />
       </nav>
+    </div>
     <!-- Back Button at the top -->
     <v-btn
       color="primary"
@@ -152,7 +153,7 @@ import Footer from "@/components/Footer.vue";
 import NavBar from "@/components/NavBar.vue";
 
 export default {
-  components: {NavBar, Footer },
+  components: { NavBar, Footer },
   data() {
     return {
       headers: [
