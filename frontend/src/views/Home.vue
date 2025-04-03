@@ -132,7 +132,7 @@
           sm="6"
           md="4"
           lg="3"
-          v-for="book in filteredBooks"
+          v-for="book in paginatedBooks"
           :key="book.id"
         >
           <v-card class="book-card" elevation="3" rounded="lg" hover>
@@ -251,8 +251,6 @@
       </v-card>
     </v-dialog>
 
-    <Footer />
-
     <!-- Simple Pagination Controls -->
     <div class="text-center mt-4" v-if="totalPages > 1">
       <v-pagination
@@ -261,6 +259,7 @@
         :total-visible="7"
       ></v-pagination>
     </div>
+    <Footer />
   </div>
 </template>
 
@@ -284,6 +283,9 @@ export default {
       selectedBook: null,
       snackbar: false,
       snackbarMessage: "",
+      currentPage: 1,
+      itemsPerPage: 16,
+      totalBooks: 0,
       showLoginPrompt: false,
 
       // Filter-related data
@@ -300,6 +302,14 @@ export default {
   },
   computed: {
     ...mapState(["isLoggedIn", "username"]),
+    totalPages() {
+      return Math.ceil(this.filteredBooks.length / this.itemsPerPage);
+    },
+    paginatedBooks() {
+      const start = (this.currentPage - 1) * this.itemsPerPage;
+      const end = start + this.itemsPerPage;
+      return this.filteredBooks.slice(start, end);
+    },
   },
   methods: {
     ...mapActions(["clearUser"]),
