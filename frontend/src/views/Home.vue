@@ -4,7 +4,9 @@
       <NavBar />
     </nav>
     <v-container>
-      <h1 class="text-center mb-6">Welcome to Our Book Store</h1>
+      <h1 class="text-center mb-6 text-h4 font-weight-bold">
+        Welcome to Our Book Store
+      </h1>
 
       <!-- Search Bar -->
       <v-text-field
@@ -13,7 +15,10 @@
         @input="searchBooks"
         outlined
         dense
-        class="search-bar"
+        class="search-bar mb-4"
+        prepend-inner-icon="mdi-magnify"
+        rounded
+        clearable
       />
 
       <!-- Loading State -->
@@ -21,46 +26,132 @@
         v-if="loading"
         indeterminate
         color="primary"
-        class="d-flex mx-auto"
+        class="d-flex mx-auto my-5"
+        size="50"
       ></v-progress-circular>
 
+      <!-- Enhanced Filter Section -->
+      <v-card
+        class="pa-4 mb-6"
+        elevation="2"
+        rounded="lg"
+        v-if="!loading && books.length > 0"
+      >
+        <v-card-title class="text-h6 mb-4">
+          <v-icon left color="primary">mdi-filter</v-icon>
+          Filter Books
+        </v-card-title>
+
+        <v-row class="align-center">
+          <!-- Genre Filter -->
+          <v-col cols="12" sm="6" md="4">
+            <v-card variant="outlined" rounded="lg" class="pa-2">
+              <v-card-subtitle class="text-caption">GENRE</v-card-subtitle>
+              <v-select
+                v-model="selectedGenre"
+                :items="availableGenres"
+                placeholder="All Genres"
+                clearable
+                variant="underlined"
+                density="comfortable"
+                hide-details
+                @update:modelValue="applyFilters"
+              >
+                <template v-slot:prepend-inner>
+                  <v-icon color="primary">mdi-book-multiple</v-icon>
+                </template>
+              </v-select>
+            </v-card>
+          </v-col>
+
+          <!-- Price Range Filter -->
+          <v-col cols="12" sm="6" md="4">
+            <v-card variant="outlined" rounded="lg" class="pa-2">
+              <v-card-subtitle class="text-caption"
+                >PRICE RANGE</v-card-subtitle
+              >
+              <v-range-slider
+                v-model="priceRange"
+                :max="maxPrice"
+                :min="minPrice"
+                :step="1"
+                thumb-label="always"
+                color="primary"
+                track-color="grey-lighten-2"
+                hide-details
+                class="mt-2 px-2"
+                @update:modelValue="applyFilters"
+              >
+                <template v-slot:thumb-label="{ modelValue }">
+                  ${{ modelValue }}
+                </template>
+              </v-range-slider>
+              <div class="d-flex justify-space-between text-caption mt-1 px-2">
+                <span>${{ priceRange[0] }}</span>
+                <span>${{ priceRange[1] }}</span>
+              </div>
+            </v-card>
+          </v-col>
+
+          <!-- Reset Button -->
+          <v-col cols="12" md="4" class="text-center">
+            <v-btn
+              color="primary"
+              variant="tonal"
+              rounded="lg"
+              @click="resetFilters"
+              prepend-icon="mdi-autorenew"
+            >
+              Reset Filters
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-card>
+
       <!-- Book Display Section -->
-      <v-row v-else>
+      <v-row v-if="filteredBooks.length > 0 && !loading">
         <v-col
           cols="12"
           sm="6"
           md="4"
           lg="3"
-          v-for="book in books"
+          v-for="book in filteredBooks"
           :key="book.id"
         >
-          <v-card class="book-card" elevation="5">
+          <v-card class="book-card" elevation="3" rounded="lg" hover>
             <v-img
               :src="book.imageUrl"
-              height="200"
-              object-fit="contain"
+              height="220"
+              contain
               class="book-image"
             ></v-img>
 
-            <v-card-title class="text-h6">{{ book.title }}</v-card-title>
-            <v-card-subtitle>By {{ book.author }}</v-card-subtitle>
+            <v-card-title class="text-h6 font-weight-medium text-center">
+              {{ book.title }}
+            </v-card-title>
+            <v-card-subtitle class="text-center"
+              >By {{ book.author }}</v-card-subtitle
+            >
 
-            <v-card-text>
-              <div class="my-2"><strong>Price:</strong> ${{ book.price }}</div>
-              <div class="my-2"><strong>Genre:</strong> {{ book.genre }}</div>
-              <div class="book-description">
+            <v-card-text class="px-4 py-2">
+              <div class="my-1 text-body-2">
+                <strong>Price:</strong> ${{ book.price }}
+              </div>
+              <div class="my-1 text-body-2">
+                <strong>Genre:</strong> {{ book.genre }}
+              </div>
+              <div class="book-description text-body-2 text-muted">
                 {{ truncateDescription(book.description) }}
               </div>
             </v-card-text>
 
-            <v-card-actions>
+            <v-card-actions class="justify-center">
               <v-btn
                 color="primary"
                 variant="outlined"
                 @click="openBookDetails(book)"
+                >View Details</v-btn
               >
-                View Details
-              </v-btn>
               <v-btn color="success" @click="addToCart(book)"
                 >Add to Cart</v-btn
               >
@@ -70,8 +161,14 @@
       </v-row>
 
       <!-- Empty State -->
-      <v-alert v-if="!loading && books.length === 0" type="info" class="mt-4">
-        No books available at the moment. Please check back later.
+      <v-alert
+        v-if="!loading && filteredBooks.length === 0"
+        type="info"
+        class="mt-4 text-center"
+        border="top"
+        elevation="2"
+      >
+        No books found matching your criteria.
       </v-alert>
 
       <!-- Snackbar Notification -->
@@ -115,6 +212,9 @@
           </v-card-text>
           <v-card-actions>
             <v-btn color="primary" @click="dialog = false">Close</v-btn>
+            <v-btn color="success" @click="addToCart(selectedBook)"
+              >Add to Cart</v-btn
+            >
           </v-card-actions>
         </v-card>
       </v-dialog>
@@ -132,14 +232,22 @@ export default {
   components: { NavBar },
   data() {
     return {
-      searchQuery: "", // Added for search functionality
+      searchQuery: "",
       books: [],
+      filteredBooks: [],
       loading: true,
       error: null,
       dialog: false,
-      selectedBook: null, // Track the selected book for the modal
+      selectedBook: null,
       snackbar: false,
       snackbarMessage: "",
+
+      // Filter-related data
+      selectedGenre: null,
+      priceRange: [0, 100],
+      minPrice: 0,
+      maxPrice: 100,
+      availableGenres: [],
     };
   },
   computed: {
@@ -153,11 +261,14 @@ export default {
       this.error = null;
       try {
         const response = await axios.get("/api/admin/search", {
-          params: { title: this.searchQuery }, // Updated to include searchQuery
+          params: { title: this.searchQuery },
         });
 
         if (response.data && Array.isArray(response.data)) {
           this.books = response.data;
+          this.filteredBooks = [...this.books];
+          this.extractGenres();
+          this.calculatePriceRange();
         } else {
           throw new Error("Invalid book data format");
         }
@@ -165,13 +276,63 @@ export default {
         console.error("Error fetching books:", error);
         this.error = "Failed to load books. Please try again later.";
         this.books = [];
+        this.filteredBooks = [];
       } finally {
         this.loading = false;
       }
     },
 
+    extractGenres() {
+      const genres = new Set();
+      this.books.forEach((book) => {
+        if (book.genre) {
+          genres.add(book.genre);
+        }
+      });
+      this.availableGenres = Array.from(genres).sort();
+    },
+
+    calculatePriceRange() {
+      if (this.books.length === 0) {
+        this.minPrice = 0;
+        this.maxPrice = 100;
+        return;
+      }
+
+      const prices = this.books.map((book) => book.price);
+      this.minPrice = Math.floor(Math.min(...prices));
+      this.maxPrice = Math.ceil(Math.max(...prices));
+      this.priceRange = [this.minPrice, this.maxPrice];
+    },
+
+    applyFilters() {
+      this.filteredBooks = this.books.filter((book) => {
+        // Apply genre filter
+        if (this.selectedGenre && book.genre !== this.selectedGenre) {
+          return false;
+        }
+
+        // Apply price range filter
+        if (
+          book.price < this.priceRange[0] ||
+          book.price > this.priceRange[1]
+        ) {
+          return false;
+        }
+
+        return true;
+      });
+    },
+
+    resetFilters() {
+      this.selectedGenre = null;
+      this.priceRange = [this.minPrice, this.maxPrice];
+      this.filteredBooks = [...this.books];
+    },
+
     async searchBooks() {
-      this.fetchBooks(); // Trigger search when input changes
+      await this.fetchBooks();
+      this.applyFilters();
     },
 
     truncateDescription(description) {
@@ -190,11 +351,12 @@ export default {
 
       try {
         await axios.post("/api/cart/add", {
-          username: this.username,
+          username: this.$store.state.username,
           bookId: book.id,
         });
         this.snackbarMessage = "Book added to cart successfully!";
         this.snackbar = true;
+        this.$store.dispatch("fetchCartItemCount");
       } catch (error) {
         console.error("Error adding to cart:", error.response);
         this.snackbarMessage = "Failed to add book to cart. Please try again.";
@@ -212,4 +374,45 @@ export default {
   },
 };
 </script>
-message.txt 5 KB
+
+<style scoped>
+.navbar {
+  margin-bottom: 20px;
+}
+
+.search-bar {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.book-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.book-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.book-image {
+  background-color: #f5f5f5;
+  padding: 10px;
+}
+
+.book-description {
+  height: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.v-card-subtitle {
+  opacity: 0.8;
+  font-weight: 500;
+}
+</style>
