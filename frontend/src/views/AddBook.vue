@@ -4,8 +4,6 @@
   </nav>
   <v-container>
     <div class="add-book">
-      <h1 class="title">Add New Book</h1>
-
       <!-- Display Success or Error Message -->
       <v-alert v-if="message" :type="messageType" dismissible>{{
         message
