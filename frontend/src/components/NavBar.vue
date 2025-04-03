@@ -74,7 +74,7 @@ export default {
       try {
         await axios.get("/api/logout");
         this.clearUser();
-        this.$router.push("/login");
+        this.$router.push("/");
       } catch (error) {
         console.error("Logout failed:", error);
       }
