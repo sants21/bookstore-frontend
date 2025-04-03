@@ -96,16 +96,19 @@
 
                     <!-- Order Items -->
                     <v-divider class="my-4"></v-divider>
-                    <h3>Items ({{ item.items.length }})</h3>
+                    <h3>Items ({{ validItems(item).length }})</h3>
                     <v-list density="compact">
                       <v-list-item
-                        v-for="(orderItem, index) in item.items"
-                        :key="index"
+                        v-for="(orderItem, index) in validItems(item)"
+                        :key="`${item.id}-${orderItem.book?.id || index}`"
                         class="item-row"
                       >
                         <template #prepend>
                           <v-img
-                            :src="orderItem.book.imageUrl"
+                            :src="
+                              orderItem.book?.imageUrl ||
+                              '/placeholder-book.jpg'
+                            "
                             width="60"
                             height="90"
                             class="me-4"
@@ -114,19 +117,21 @@
                         </template>
 
                         <v-list-item-title>
-                          {{ orderItem.book.title }}
+                          {{ orderItem.book?.title || "Unknown Book" }}
                           <span class="text-caption"
-                            >(x{{ orderItem.quantity }})</span
+                            >(x{{ orderItem.quantity || 1 }})</span
                           >
                         </v-list-item-title>
                         <v-list-item-subtitle>
-                          {{ orderItem.book.author }}
+                          {{ orderItem.book?.author || "Unknown Author" }}
                         </v-list-item-subtitle>
                         <template #append>
                           <span class="text-body-2">
                             ${{
                               (
-                                orderItem.priceAtPurchase * orderItem.quantity
+                                (orderItem.priceAtPurchase ||
+                                  orderItem.book?.price ||
+                                  0) * (orderItem.quantity || 1)
                               ).toFixed(2)
                             }}
                           </span>
@@ -179,30 +184,54 @@ export default {
         const response = await axios.get(
           `/api/checkout/user-orders?username=${this.username}`
         );
-        this.orders = response.data.map((order) => ({
-          ...order,
-          // Parse JSON fields if they're strings
-          shippingMethod:
-            typeof order.shippingMethod === "string"
-              ? JSON.parse(order.shippingMethod)
-              : order.shippingMethod,
-          paymentDetails:
-            typeof order.paymentDetails === "string"
-              ? JSON.parse(order.paymentDetails)
-              : order.paymentDetails,
-        }));
+        console.log("API Response:", response.data); // Debug log
+
+        this.orders = response.data.map((order) => {
+          // Parse items carefully
+          let items = [];
+          try {
+            items = Array.isArray(order.items)
+              ? order.items
+              : typeof order.items === "string"
+              ? JSON.parse(order.items || "[]")
+              : [];
+          } catch (e) {
+            console.error("Error parsing items for order", order.id, e);
+          }
+
+          return {
+            ...order,
+            shippingMethod:
+              typeof order.shippingMethod === "string"
+                ? JSON.parse(order.shippingMethod)
+                : order.shippingMethod,
+            paymentDetails:
+              typeof order.paymentDetails === "string"
+                ? JSON.parse(order.paymentDetails)
+                : order.paymentDetails,
+            items: items,
+          };
+        });
       } catch (error) {
         console.error("Error fetching orders:", error);
       } finally {
         this.loading = false;
       }
     },
+
+    validItems(order) {
+      return order.items.filter(
+        (item) => item && item.book && item.book.id && item.quantity > 0
+      );
+    },
+
     toggleDetails(order) {
       const index = this.expandedOrders.indexOf(order.id);
       index === -1
         ? this.expandedOrders.push(order.id)
         : this.expandedOrders.splice(index, 1);
     },
+
     formatDate(dateString) {
       if (!dateString) return "N/A";
       const options = {
@@ -214,6 +243,7 @@ export default {
       };
       return new Date(dateString).toLocaleDateString(undefined, options);
     },
+
     getStatusColor(status) {
       switch (status) {
         case "COMPLETED":
@@ -228,18 +258,21 @@ export default {
           return "grey";
       }
     },
+
     parsedShippingMethod(order) {
       if (!order.shippingMethod) return { text: "Unknown", cost: 0 };
       return typeof order.shippingMethod === "string"
         ? JSON.parse(order.shippingMethod)
         : order.shippingMethod;
     },
+
     parsedPaymentDetails(order) {
       if (!order.paymentDetails) return null;
       return typeof order.paymentDetails === "string"
         ? JSON.parse(order.paymentDetails)
         : order.paymentDetails;
     },
+
     formatPaymentDetails(paymentDetails) {
       if (!paymentDetails) return "N/A";
       if (paymentDetails.cardNumber) {
