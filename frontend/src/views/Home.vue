@@ -236,6 +236,21 @@
         </v-card>
       </v-dialog>
     </v-container>
+    <!-- Login Prompt Modal -->
+    <v-dialog v-model="showLoginPrompt" max-width="500px">
+      <v-card>
+        <v-card-title class="headline">Login Required</v-card-title>
+        <v-card-text>
+          You need to log in to add books to the cart. Would you like to log in
+          now?
+        </v-card-text>
+        <v-card-actions>
+          <v-btn color="primary" @click="redirectToLogin">Log In</v-btn>
+          <v-btn color="grey" @click="showLoginPrompt = false">Cancel</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
     <v-footer class="text-center d-flex flex-column ga-2 py-4" color="primary">
       <div class="d-flex ga-3">
         <v-btn
@@ -265,27 +280,6 @@
         :total-visible="7"
       ></v-pagination>
     </div>
-    <v-footer class="text-center d-flex flex-column ga-2 py-4" color="primary">
-      <div class="d-flex ga-3">
-        <v-btn
-          v-for="icon in icons"
-          :key="icon"
-          :icon="icon"
-          density="comfortable"
-          variant="text"
-        ></v-btn>
-      </div>
-
-      <v-divider class="my-2" thickness="2" width="50"></v-divider>
-
-      <div class="text-caption font-weight-regular opacity-60">
-        A simple book store, originated from Salaya, Thailand.
-      </div>
-
-      <v-divider></v-divider>
-
-      <div>{{ new Date().getFullYear() }} — <strong>MyBookStore</strong></div>
-    </v-footer>
   </div>
 </template>
 
@@ -308,6 +302,7 @@ export default {
       selectedBook: null,
       snackbar: false,
       snackbarMessage: "",
+      showLoginPrompt: false,
 
       // Filter-related data
       selectedGenre: null,
@@ -416,7 +411,7 @@ export default {
       if (!this.isLoggedIn) {
         this.snackbarMessage = "You need to log in to add books to the cart.";
         this.snackbar = true;
-        this.$router.push("/login");
+        this.showLoginPrompt = true;
         return;
       }
 
@@ -438,6 +433,10 @@ export default {
     openBookDetails(book) {
       this.selectedBook = book;
       this.dialog = true;
+    },
+    redirectToLogin() {
+      this.$router.push("/login");
+      this.showLoginPrompt = false; // Close the modal
     },
   },
   mounted() {
