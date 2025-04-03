@@ -1,4 +1,5 @@
 import { createStore } from "vuex";
+import axios from "axios";
 
 export default createStore({
   state: {
@@ -7,6 +8,7 @@ export default createStore({
     username: null,
     name: null,
     role: "",
+    cartItemCount: 0,
   },
   mutations: {
     setIsLoggedIn(state, isLoggedIn) {
@@ -22,6 +24,9 @@ export default createStore({
       state.role = role;
       state.isAdmin = role === "admin";
     },
+    setCartItemCount(state, count) {
+      state.cartItemCount = count;
+    },
   },
 
   actions: {
@@ -36,6 +41,21 @@ export default createStore({
       commit("setUsername", null);
       commit("setName", null);
       commit("setRole", "");
+    },
+
+    async fetchCartItemCount({ commit, state }) {
+      if (!state.isLoggedIn) return;
+      try {
+        const response = await axios.get("/api/cart/count", {
+          params: { username: state.username },
+        });
+        commit("setCartItemCount", response.data);
+      } catch (error) {
+        console.error("Error fetching cart item count:", error);
+      }
+    },
+    updateCartItemCount({ commit }, count) {
+      commit("setCartItemCount", count);
     },
   },
   modules: {},

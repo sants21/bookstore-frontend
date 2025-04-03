@@ -178,13 +178,14 @@ export default {
         await axios.delete(`/api/cart/remove`, {
           data: {
             // Add data property for DELETE request
-            username: this.username,
+            username: this.$store.state.username,
             bookId: item.book.id,
           },
         });
         this.cartItems = this.cartItems.filter(
           (i) => i.book.id !== item.book.id
         );
+        this.$store.dispatch("fetchCartItemCount");
       } catch (error) {
         console.error("Error removing from cart:", error);
         alert("Failed to remove item from cart. Please try again.");

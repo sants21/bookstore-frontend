@@ -351,11 +351,12 @@ export default {
 
       try {
         await axios.post("/api/cart/add", {
-          username: this.username,
+          username: this.$store.state.username,
           bookId: book.id,
         });
         this.snackbarMessage = "Book added to cart successfully!";
         this.snackbar = true;
+        this.$store.dispatch("fetchCartItemCount");
       } catch (error) {
         console.error("Error adding to cart:", error.response);
         this.snackbarMessage = "Failed to add book to cart. Please try again.";

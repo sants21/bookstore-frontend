@@ -16,7 +16,12 @@
 
     <!-- ✅ Cart Icon with Badge (for users) -->
     <v-btn v-if="isLoggedIn" to="/cart" icon>
-      <v-badge color="red" v-if="cartItemCount > 0" content="!" overlap>
+      <v-badge
+        color="red"
+        v-if="cartItemCount > 0"
+        :content="cartItemCount"
+        overlap
+      >
         <v-icon>mdi-cart</v-icon>
       </v-badge>
       <v-icon v-else>mdi-cart-outline</v-icon>
@@ -56,7 +61,7 @@ import { mapState, mapActions } from "vuex";
 export default {
   name: "NavbarComponent",
   computed: {
-    ...mapState(["isLoggedIn", "role"]),
+    ...mapState(["isLoggedIn", "role", "cartItemCount"]),
     isAdmin() {
       return this.role === "admin";
     },
@@ -75,6 +80,9 @@ export default {
         console.error("Logout failed:", error);
       }
     },
+  },
+  mounted() {
+    this.$store.dispatch("fetchCartItemCount");
   },
 };
 </script>
