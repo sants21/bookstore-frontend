@@ -107,12 +107,17 @@
       </v-alert>
     </v-card>
   </v-container>
+  <Footer />
 </template>
 
 <script>
 import axios from "axios";
+import Footer from "@/components/Footer.vue";
 
 export default {
+  components: {
+    Footer,
+  },
   data() {
     return {
       order: {

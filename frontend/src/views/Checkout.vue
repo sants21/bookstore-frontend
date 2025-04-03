@@ -255,6 +255,7 @@
         Back to Cart
       </v-btn>
     </div>
+    <Footer />
 
     <v-snackbar
       v-model="snackbar.show"
@@ -269,8 +270,10 @@
 
 <script>
 import axios from "axios";
+import {Footer } from "@/components/Footer.vue";
 
 export default {
+  components: {Footer,},
   data() {
     return {
       step: 1,

@@ -1,5 +1,9 @@
 <template>
   <v-container>
+    <div>
+      <nav class="navbar">
+        <NavBar />
+      </nav>
     <!-- Back Button at the top -->
     <v-btn
       color="primary"
@@ -139,12 +143,16 @@
       </template>
     </v-data-table>
   </v-container>
+  <Footer />
 </template>
 
 <script>
 import axios from "axios";
+import Footer from "@/components/Footer.vue";
+import NavBar from "@/components/NavBar.vue";
 
 export default {
+  components: {NavBar, Footer },
   data() {
     return {
       headers: [

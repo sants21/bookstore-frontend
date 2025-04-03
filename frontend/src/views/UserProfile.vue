@@ -183,6 +183,7 @@
       </template>
     </v-snackbar>
   </div>
+  <Footer />
 </template>
 
 <script setup>
@@ -190,6 +191,7 @@ import { ref, onMounted } from "vue";
 import axios from "axios";
 import { useRouter } from "vue-router";
 import NavbarComponent from "@/components/NavBar.vue";
+import Footer from "@/components/Footer.vue";
 
 const router = useRouter();
 

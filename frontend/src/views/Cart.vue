@@ -103,13 +103,16 @@
       </div>
     </v-container>
   </div>
+  <Footer />
 </template>
 
 <script>
 import axios from "axios";
+import Footer from "@/components/Footer.vue";
 import { mapState } from "vuex";
 
 export default {
+  components: { Footer },
   data() {
     return {
       headers: [

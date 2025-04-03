@@ -251,27 +251,8 @@
       </v-card>
     </v-dialog>
 
-    <v-footer class="text-center d-flex flex-column ga-2 py-4" color="primary">
-      <div class="d-flex ga-3">
-        <v-btn
-          v-for="icon in icons"
-          :key="icon"
-          :icon="icon"
-          density="comfortable"
-          variant="text"
-        ></v-btn>
-      </div>
+    <Footer />
 
-      <v-divider class="my-2" thickness="2" width="50"></v-divider>
-
-      <div class="text-caption font-weight-regular opacity-60">
-        A simple book store, originated from Salaya, Thailand.
-      </div>
-
-      <v-divider></v-divider>
-
-      <div>{{ new Date().getFullYear() }} — <strong>MyBookStore</strong></div>
-    </v-footer>
     <!-- Simple Pagination Controls -->
     <div class="text-center mt-4" v-if="totalPages > 1">
       <v-pagination
@@ -287,10 +268,11 @@
 import axios from "axios";
 import { mapState, mapActions } from "vuex";
 import NavBar from "../components/NavBar.vue";
+import Footer from "../components/Footer.vue";
 
 export default {
   name: "Home",
-  components: { NavBar },
+  components: { NavBar, Footer },
   data() {
     return {
       searchQuery: "",
@@ -443,10 +425,6 @@ export default {
     this.fetchBooks();
   },
 };
-</script>
-
-<script setup>
-const icons = ["mdi-facebook", "mdi-twitter", "mdi-instagram"];
 </script>
 
 <style scoped>

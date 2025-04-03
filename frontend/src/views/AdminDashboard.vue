@@ -89,6 +89,7 @@
         </v-row>
       </v-container>
     </v-main>
+    <Footer />
   </v-app>
 </template>
 
@@ -97,10 +98,11 @@ import axios from "axios";
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
 import NavBar from "@/components/NavBar.vue";
+import Footer from "@/components/Footer.vue";
 
 export default {
   name: "AdminDashboard",
-  components: { NavBar },
+  components: { NavBar, Footer },
   data() {
     return {
       books: [],

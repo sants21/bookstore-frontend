@@ -85,16 +85,18 @@
         >Back to Dashboard</v-btn
       >
     </div>
+    <Footer />
   </v-container>
 </template>
 
 <script>
 import axios from "axios";
 import NavBar from "@/components/NavBar.vue";
+import Footer from "@/components/Footer.vue";
 
 export default {
   name: "AddBook",
-  components: { NavBar },
+  components: { NavBar, Footer },
   data() {
     return {
       newBook: {
