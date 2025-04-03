@@ -26,104 +26,107 @@
       </v-carousel>
 
       <!-- Search Bar -->
-      <v-text-field
-        v-model="searchQuery"
-        label="Search for books by title"
-        @input="searchBooks"
-        outlined
-        dense
-        class="search-bar mb-4"
-        prepend-inner-icon="mdi-magnify"
-        rounded
-        clearable
-      />
+      <!-- Search Bar with Integrated Filter Toggle -->
+      <div class="search-filter-row">
+        <v-text-field
+          v-model="searchQuery"
+          label="Search books..."
+          @input="searchBooks"
+          variant="outlined"
+          density="comfortable"
+          class="search-bar"
+          prepend-inner-icon="mdi-magnify"
+          clearable
+          hide-details
+          single-line
+          rounded="lg"
+        ></v-text-field>
 
-      <!-- Loading State -->
-      <v-progress-circular
-        v-if="loading"
-        indeterminate
-        color="primary"
-        class="d-flex mx-auto my-5"
-        size="50"
-      ></v-progress-circular>
+        <v-btn
+          color="primary"
+          variant="text"
+          @click="filterExpanded = !filterExpanded"
+          class="filter-toggle ml-2"
+          icon
+        >
+          <v-icon>mdi-filter</v-icon>
+          <v-tooltip activator="parent" location="bottom">Filters</v-tooltip>
+        </v-btn>
+      </div>
 
-      <!-- Enhanced Filter Section -->
-      <v-card
-        class="pa-4 mb-6"
-        elevation="2"
-        rounded="lg"
-        v-if="!loading && books.length > 0"
-      >
-        <v-card-title class="text-h6 mb-4">
-          <v-icon left color="primary">mdi-filter</v-icon>
-          Filter Books
-        </v-card-title>
+      <!-- Compact Filter Panel (appears below search) -->
+      <v-slide-y-transition>
+        <v-card
+          v-if="filterExpanded"
+          class="compact-filter-panel mt-2"
+          elevation="2"
+          rounded="lg"
+        >
+          <v-card-text class="py-3">
+            <v-row dense>
+              <!-- Genre Filter -->
+              <v-col cols="12" sm="6">
+                <v-select
+                  v-model="selectedGenre"
+                  :items="availableGenres"
+                  label="Genre"
+                  placeholder="All Genres"
+                  variant="outlined"
+                  density="compact"
+                  hide-details
+                  clearable
+                  @update:modelValue="applyFilters"
+                >
+                  <template #prepend-inner>
+                    <v-icon size="small" color="primary"
+                      >mdi-book-multiple</v-icon
+                    >
+                  </template>
+                </v-select>
+              </v-col>
 
-        <v-row class="align-center">
-          <!-- Genre Filter -->
-          <v-col cols="12" sm="6" md="4">
-            <v-card variant="outlined" rounded="lg" class="pa-2">
-              <v-card-subtitle class="text-caption">GENRE</v-card-subtitle>
-              <v-select
-                v-model="selectedGenre"
-                :items="availableGenres"
-                placeholder="All Genres"
-                clearable
-                variant="underlined"
-                density="comfortable"
-                hide-details
-                @update:modelValue="applyFilters"
-              >
-                <template v-slot:prepend-inner>
-                  <v-icon color="primary">mdi-book-multiple</v-icon>
-                </template>
-              </v-select>
-            </v-card>
-          </v-col>
+              <!-- Price Range -->
+              <v-col cols="12" sm="6">
+                <div class="price-range-container">
+                  <div class="text-caption text-medium-emphasis mb-1">
+                    Price Range
+                  </div>
+                  <v-range-slider
+                    v-model="priceRange"
+                    :max="maxPrice"
+                    :min="minPrice"
+                    :step="1"
+                    thumb-label="always"
+                    density="compact"
+                    hide-details
+                    color="primary"
+                    track-color="grey-lighten-2"
+                    @update:modelValue="applyFilters"
+                  >
+                    <template v-slot:thumb-label="{ modelValue }">
+                      <span class="text-caption">${{ modelValue }}</span>
+                    </template>
+                  </v-range-slider>
+                </div>
+              </v-col>
 
-          <!-- Price Range Filter -->
-          <v-col cols="12" sm="6" md="4">
-            <v-card variant="outlined" rounded="lg" class="pa-2">
-              <v-card-subtitle class="text-caption"
-                >PRICE RANGE</v-card-subtitle
-              >
-              <v-range-slider
-                v-model="priceRange"
-                :max="maxPrice"
-                :min="minPrice"
-                :step="1"
-                thumb-label="always"
-                color="primary"
-                track-color="grey-lighten-2"
-                hide-details
-                class="mt-2 px-2"
-                @update:modelValue="applyFilters"
-              >
-                <template v-slot:thumb-label="{ modelValue }">
-                  ${{ modelValue }}
-                </template>
-              </v-range-slider>
-              <div class="d-flex justify-space-between text-caption mt-1 px-2">
-                <span>${{ priceRange[0] }}</span>
-                <span>${{ priceRange[1] }}</span>
-              </div>
-            </v-card>
-          </v-col>
-
-          <!-- Reset Button -->
-          <v-col cols="12" md="4" class="text-center">
-            <v-btn
-              color="primary"
-              variant="tonal"
-              rounded="lg"
-              @click="resetFilters"
-              prepend-icon="mdi-autorenew"
-            >
-              Reset Filters
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card>
+              <!-- Reset Button -->
+              <v-col cols="12" class="text-right">
+                <v-btn
+                  size="small"
+                  variant="text"
+                  color="grey-darken-1"
+                  @click="resetFilters"
+                  prepend-icon="mdi-autorenew"
+                  class="text-caption"
+                >
+                  Reset
+                </v-btn>
+              </v-col>
+            </v-row>
+          </v-card-text>
+        </v-card>
+      </v-slide-y-transition>
 
       <!-- Book Display Section -->
       <v-row v-if="filteredBooks.length > 0 && !loading">
@@ -274,6 +277,7 @@ export default {
   components: { NavBar, Footer },
   data() {
     return {
+      filterExpanded: false,
       searchQuery: "",
       books: [],
       filteredBooks: [],
@@ -444,7 +448,7 @@ export default {
 
 .search-bar {
   max-width: 600px;
-  margin: 0 auto;
+  margin-bottom: 24px;
 }
 
 .book-card {
@@ -476,5 +480,37 @@ export default {
 .v-card-subtitle {
   opacity: 0.8;
   font-weight: 500;
+}
+
+.search-filter-row {
+  display: flex;
+  align-items: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.filter-toggle {
+  height: 40px;
+  width: 40px;
+}
+
+.compact-filter-panel {
+  max-width: 800px;
+  margin: 0 auto;
+  border: 1px solid rgba(var(--v-theme-primary), 0.1);
+}
+
+.price-range-container {
+  padding: 0 8px;
+}
+
+/* Make the slider more compact */
+:deep(.v-slider-thumb__label) {
+  transform: scale(0.8) !important;
+}
+
+:deep(.v-slider-thumb) {
+  width: 16px !important;
+  height: 16px !important;
 }
 </style>

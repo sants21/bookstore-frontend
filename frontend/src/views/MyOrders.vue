@@ -5,8 +5,6 @@
 
     <v-main>
       <v-container>
-        <h1 class="text-center mb-6">My Order History</h1>
-
         <template v-if="loading">
           <v-progress-circular
             indeterminate

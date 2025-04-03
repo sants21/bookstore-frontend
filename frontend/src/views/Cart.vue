@@ -1,7 +1,9 @@
 <template>
   <div>
     <v-container>
-      <h1 class="text-center mb-6">Your Shopping Cart</h1>
+      <nav class="navbar">
+        <NavBar />
+      </nav>
 
       <!-- Cart Table -->
       <v-card class="mb-6" elevation="2">
@@ -108,8 +110,10 @@
 <script>
 import axios from "axios";
 import { mapState } from "vuex";
+import NavBar from "../components/NavBar.vue";
 
 export default {
+  components: { NavBar },
   data() {
     return {
       headers: [
