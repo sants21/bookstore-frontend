@@ -247,8 +247,12 @@ const updateUsername = async () => {
     await axios.put("/api/user/update-username", {
       newUsername: newUsername.value,
     });
-    showSnackbar("Username updated successfully!");
-    userInfo.value.username = newUsername.value;
+    showSnackbar("Username updated successfully! Please log in again.");
+    setTimeout(() => {
+      router.push({ name: "Login" });
+    }, 1500);
+
+    // userInfo.value.username = newUsername.value;
   } catch (error) {
     showSnackbar(error.response?.data.message || "Error updating username");
   }
@@ -280,9 +284,12 @@ const updatePassword = async () => {
     await axios.put("/api/user/update-password", {
       newPassword: newPassword.value,
     });
-    showSnackbar("Password updated successfully!");
+    showSnackbar("Password updated successfully! Please log in again.");
     newPassword.value = "";
     confirmNewPassword.value = "";
+    setTimeout(() => {
+      router.push({ name: "Login" });
+    }, 1500);
   } catch (error) {
     showSnackbar(error.response?.data.message || "Error updating password");
   }
