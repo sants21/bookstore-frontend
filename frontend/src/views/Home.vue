@@ -4,10 +4,6 @@
       <NavBar />
     </nav>
     <v-container>
-      <!--      <h1 class="text-center mb-6 text-h4 font-weight-bold">-->
-      <!--        Welcome to Our Book Store-->
-      <!--      </h1>-->
-
       <!--Sliding Banner  -->
       <v-carousel
         cycle
@@ -25,13 +21,13 @@
         ></v-carousel-item>
       </v-carousel>
 
-      <!-- Search Bar -->
       <!-- Search Bar with Integrated Filter Toggle -->
       <div class="search-filter-row">
         <v-text-field
           v-model="searchQuery"
           label="Search books..."
-          @input="searchBooks"
+          @input="handleSearchInput"
+          @click:clear="handleClearSearch"
           variant="outlined"
           density="comfortable"
           class="search-bar"
@@ -291,6 +287,7 @@ export default {
       itemsPerPage: 16,
       totalBooks: 0,
       showLoginPrompt: false,
+      searchDebounce: null,
 
       // Filter-related data
       selectedGenre: null,
@@ -318,12 +315,12 @@ export default {
   methods: {
     ...mapActions(["clearUser"]),
 
-    async fetchBooks() {
+    async fetchBooks(searchQuery = "") {
       this.loading = true;
       this.error = null;
       try {
         const response = await axios.get("/api/admin/search", {
-          params: { title: this.searchQuery },
+          params: { title: searchQuery },
         });
 
         if (response.data && Array.isArray(response.data)) {
@@ -342,6 +339,37 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+
+    handleSearchInput() {
+      // Always reset to page 1 when search query changes
+      this.currentPage = 1;
+
+      // Debounce the search to prevent too many API calls
+      if (this.searchDebounce) {
+        clearTimeout(this.searchDebounce);
+      }
+
+      this.searchDebounce = setTimeout(() => {
+        this.searchBooks();
+      }, 300);
+    },
+
+    handleClearSearch() {
+      this.currentPage = 1;
+      this.searchQuery = "";
+      this.searchBooks();
+    },
+
+    async searchBooks() {
+      // If search query is empty, fetch all books
+      if (!this.searchQuery || this.searchQuery.trim() === "") {
+        await this.fetchBooks();
+      } else {
+        // Otherwise perform the search with the query
+        await this.fetchBooks(this.searchQuery.trim());
+      }
+      this.applyFilters();
     },
 
     extractGenres() {
@@ -368,6 +396,7 @@ export default {
     },
 
     applyFilters() {
+      this.currentPage = 1; // Reset to first page when filters change
       this.filteredBooks = this.books.filter((book) => {
         // Apply genre filter
         if (this.selectedGenre && book.genre !== this.selectedGenre) {
@@ -387,14 +416,10 @@ export default {
     },
 
     resetFilters() {
+      this.currentPage = 1; // Reset to first page when filters are reset
       this.selectedGenre = null;
       this.priceRange = [this.minPrice, this.maxPrice];
       this.filteredBooks = [...this.books];
-    },
-
-    async searchBooks() {
-      await this.fetchBooks();
-      this.applyFilters();
     },
 
     truncateDescription(description) {
@@ -437,6 +462,12 @@ export default {
   },
   mounted() {
     this.fetchBooks();
+  },
+  beforeUnmount() {
+    // Clean up the debounce timer when component is destroyed
+    if (this.searchDebounce) {
+      clearTimeout(this.searchDebounce);
+    }
   },
 };
 </script>
