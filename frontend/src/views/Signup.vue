@@ -134,7 +134,7 @@ async function submit() {
       if (response.data.success) {
         showSnackbar(response.data.message, "success");
         setTimeout(() => {
-          router.push({ name: "Login" });
+          router.push({ name: "Home" });
         }, 1500);
       } else {
         showSnackbar(response.data.message, "error");
